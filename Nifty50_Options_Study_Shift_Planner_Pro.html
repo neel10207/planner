@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1c1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="24-Hour Nifty 50 Options Study, Shift Routine & Habit Planner with strict 12-hour AM/PM formatting." />
+  <title>24-Hour Nifty 50 Options Study & Shift Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'], mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'] },
+          colors: { indigo: { 50:'#eef6f6',100:'#d5e9e9',200:'#afd3d4',300:'#7fb6b8',400:'#4a9396',500:'#2b7a7e',600:'#1f6366',700:'#1b5053',800:'#173f42',900:'#10292b',950:'#0a1c1e' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.35s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .drawer-backdrop { transition: opacity 0.25s ease; }
+    .drawer-panel { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .rounded-3xl { border-radius: 16px !important; }
+    .rounded-2xl { border-radius: 12px !important; }
+    .rounded-xl { border-radius: 10px !important; }
+    .font-mono, #live-clock { font-variant-numeric: tabular-nums; }
+    #live-clock + div { display: none; }
+    :focus-visible { outline: 2px solid #f5b544; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @media print {
+      .no-print, #toast-container, #app-menu, #menu-drawer, #block-modal, #confirm-modal { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Top App Bar -->
+  <header class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <button type="button" id="header-home-btn" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 transition text-indigo-200 shrink-0" title="Go to Home">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Nifty 50 Options & Shift Planner</h1>
+            <p id="header-date-display" class="text-[11px] sm:text-xs text-indigo-200 font-medium truncate">Loading date...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Live 12-Hour Clock -->
+        <div class="text-right bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-xl border border-white/15">
+          <div id="live-clock" class="font-mono text-sm sm:text-base font-extrabold tracking-wide leading-none">12:00:00 AM</div>
+          <div class="text-[9px] text-indigo-200 uppercase tracking-wider font-semibold mt-0.5">12-Hr AM/PM</div>
+        </div>
+
+        <!-- 5-Min Pre-Block Alert Bell -->
+        <button type="button" id="reminder-toggle-btn" title="Toggle 5-Min Pre-Block Alerts (12-Hr AM/PM)"
+          class="no-print p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-white flex items-center gap-1 text-xs font-bold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="reminder-status-badge" class="hidden sm:inline text-[10px]">Off</span>
+        </button>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button type="button" id="theme-toggle" aria-label="Toggle Dark Mode"
+          class="no-print p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-white">
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Three-Dots (⋮) Menu Button -->
+        <button type="button" id="open-menu-btn" aria-label="Open menu" aria-haspopup="true" aria-expanded="false"
+          class="no-print p-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white shadow-sm transition flex items-center gap-1 font-bold text-xs">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="12" cy="19" r="2"></circle>
+          </svg>
+          <span class="hidden sm:inline pr-1">Menu</span>
+        </button>
+      </div>
+    </div>
+  <div id="app-menu" role="menu" class="hidden no-print absolute right-3 sm:right-6 top-full mt-2 w-56 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 z-40"><button type="button" role="menuitem" data-menu="home" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Today</button><button type="button" role="menuitem" data-menu="timetable" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Timetable</button><button type="button" role="menuitem" data-menu="calendar" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Calendar</button><div class="my-1.5 border-t border-slate-200 dark:border-slate-700"></div><button type="button" role="menuitem" data-menu="todos" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">To-do</button><button type="button" role="menuitem" data-menu="study" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Study</button><button type="button" role="menuitem" data-menu="risk" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Trades & risk</button><button type="button" role="menuitem" data-menu="habits" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Habits</button><button type="button" role="menuitem" data-menu="timer" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Focus timer</button><button type="button" role="menuitem" data-menu="backup" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Backup & install</button></div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: ULTRA-CLEAN HOME SCREEN (ONGOING SESSION + 4 DUTY SHIFTS)   -->
+    <!-- =================================================================== -->
+    <section id="view-home" class="space-y-5">
+
+      <!-- Ongoing Session Hero Card -->
+      <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-indigo-700/50">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="relative flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400"></span>
+            </span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Ongoing Session</span>
+            <span id="home-active-shift-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-100">General Shift</span>
+          </div>
+          <span id="home-ongoing-remaining" class="font-mono text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-500/40 border border-indigo-400/30 text-white">Checking...</span>
+        </div>
+
+        <h2 id="home-ongoing-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">Loading current session...</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs sm:text-sm text-indigo-200">
+          <span id="home-ongoing-time" class="font-mono font-bold text-amber-300">12:00 AM – 12:00 AM</span>
+          <span id="home-ongoing-category" class="px-2.5 py-0.5 rounded-lg bg-white/10 font-semibold text-white">Routine</span>
+        </div>
+        <p id="home-ongoing-notes" class="text-xs sm:text-sm text-indigo-100/90 mt-2.5 leading-relaxed"></p>
+
+        <!-- Live Session Progress Bar -->
+        <div class="mt-4">
+          <div class="flex justify-between text-[11px] font-mono text-indigo-200 mb-1">
+            <span>Session Progress</span>
+            <span id="home-ongoing-percent">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+            <div id="home-ongoing-bar" style="width: 0%" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500 rounded-full"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <span id="home-next-up-text" class="text-xs text-indigo-200">Next up: --</span>
+          <button type="button" id="home-open-active-timetable-btn" class="px-4 py-2 rounded-xl bg-white text-indigo-950 hover:bg-indigo-50 text-xs font-extrabold shadow-sm transition">
+            Open Full 24-Hr Timetable →
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Duty Shift Selector Cards -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Select Your Duty Shift</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tap a shift card to activate it and view its complete 24-hour Options Study & Routine timetable.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="duty-shift-cards-grid">
+          <!-- Card 1: Morning Shift -->
+          <button type="button" data-shift="morning" class="shift-card text-left bg-white dark:bg-slate-900 border-2 border-slate-200/80 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-500 rounded-3xl p-5 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-2xl flex items-center justify-center shrink-0">🌅</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition">Morning Shift</h4>
+                    <span id="badge-active-morning" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Active</span>
+                  </div>
+                  <div class="font-mono text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">8:00 AM – 2:00 PM</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:translate-x-1 transition text-lg font-bold">→</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
+              Pre-market prep <strong class="font-mono">6:00 AM – 7:30 AM</strong> • Post-shift Nifty 50 chart replay & backtest <strong class="font-mono">3:30 PM – 6:30 PM</strong> • Option Greeks study <strong class="font-mono">6:30 PM – 8:30 PM</strong>.
+            </p>
+          </button>
+
+          <!-- Card 2: Evening Shift -->
+          <button type="button" data-shift="evening" class="shift-card text-left bg-white dark:bg-slate-900 border-2 border-slate-200/80 dark:border-slate-800 hover:border-violet-500 dark:hover:border-violet-500 rounded-3xl p-5 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-950/70 text-2xl flex items-center justify-center shrink-0">🌇</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition">Evening Shift</h4>
+                    <span id="badge-active-evening" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Active</span>
+                  </div>
+                  <div class="font-mono text-sm font-bold text-violet-600 dark:text-violet-400 mt-0.5">1:00 PM – 8:00 PM</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:translate-x-1 transition text-lg font-bold">→</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
+              Live Nifty 50 morning session <strong class="font-mono">9:15 AM – 11:30 AM</strong> before shift • Option theory <strong class="font-mono">7:30 AM – 9:00 AM</strong> • Night journal & 0-5-11 revision <strong class="font-mono">9:30 PM – 11:00 PM</strong>.
+            </p>
+          </button>
+
+          <!-- Card 3: Night Shift -->
+          <button type="button" data-shift="night" class="shift-card text-left bg-white dark:bg-slate-900 border-2 border-slate-200/80 dark:border-slate-800 hover:border-sky-500 dark:hover:border-sky-500 rounded-3xl p-5 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950/70 text-2xl flex items-center justify-center shrink-0">🌙</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">Night Shift</h4>
+                    <span id="badge-active-night" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Active</span>
+                  </div>
+                  <div class="font-mono text-sm font-bold text-sky-600 dark:text-sky-400 mt-0.5">8:00 PM – 8:00 AM</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:translate-x-1 transition text-lg font-bold">→</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
+              Daytime recovery sleep <strong class="font-mono">9:00 AM – 3:30 PM</strong> • Afternoon Nifty chart replay & backtest <strong class="font-mono">4:30 PM – 6:30 PM</strong> • Quiet-hour Greeks study <strong class="font-mono">2:00 AM – 3:30 AM</strong>.
+            </p>
+          </button>
+
+          <!-- Card 4: General Shift -->
+          <button type="button" data-shift="general" class="shift-card text-left bg-white dark:bg-slate-900 border-2 border-slate-200/80 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-3xl p-5 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/70 text-2xl flex items-center justify-center shrink-0">☀️</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">General Shift</h4>
+                    <span id="badge-active-general" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Active</span>
+                  </div>
+                  <div class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">9:00 AM – 4:00 PM</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:translate-x-1 transition text-lg font-bold">→</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
+              Morning Option theory <strong class="font-mono">6:00 AM – 8:00 AM</strong> • Controlled <strong class="font-mono">9:15 AM</strong> open & <strong class="font-mono">3:00 PM</strong> close windows • Evening 5-min chart replay <strong class="font-mono">5:30 PM – 8:00 PM</strong>.
+            </p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: DEDICATED 24-HOUR SHIFT TIMETABLE VIEW                      -->
+    <!-- =================================================================== -->
+    <section id="view-timetable" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="back-to-home-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-800 dark:text-slate-100 transition">
+            ← Back to Home
+          </button>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="reset-daily-checks-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition">Reset Checks</button>
+            <button type="button" id="reset-shift-default-btn" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-xs font-bold text-amber-800 dark:text-amber-300 transition">Reset Shift Default</button>
+            <button type="button" onclick="openBlockModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">+ Add Time Block</button>
+          </div>
+        </div>
+
+        <!-- Quick Shift Switcher Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="timetable-shift-pills">
+          <button type="button" data-shift="morning" class="tt-shift-pill py-2 px-2.5 rounded-xl text-xs font-bold border transition text-center">🌅 Morning (8 AM–2 PM)</button>
+          <button type="button" data-shift="evening" class="tt-shift-pill py-2 px-2.5 rounded-xl text-xs font-bold border transition text-center">🌇 Evening (1 PM–8 PM)</button>
+          <button type="button" data-shift="night" class="tt-shift-pill py-2 px-2.5 rounded-xl text-xs font-bold border transition text-center">🌙 Night (8 PM–8 AM)</button>
+          <button type="button" data-shift="general" class="tt-shift-pill py-2 px-2.5 rounded-xl text-xs font-bold border transition text-center">☀️ General (9 AM–4 PM)</button>
+        </div>
+
+        <!-- 24-Hour Allocation Summary Bar -->
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 id="tt-heading-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">General Shift — 24-Hour Timetable</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Completed: <span id="tt-completed-counter" class="font-mono font-bold text-indigo-600 dark:text-indigo-400">0 / 0</span> blocks</p>
+            </div>
+            <span id="tt-allocation-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">24.0h Planned</span>
+          </div>
+
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex mb-2.5">
+            <div id="bar-study" style="width: 0%" class="bg-indigo-600 transition-all duration-300"></div>
+            <div id="bar-duty" style="width: 0%" class="bg-amber-500 transition-all duration-300"></div>
+            <div id="bar-sleep" style="width: 0%" class="bg-sky-500 transition-all duration-300"></div>
+            <div id="bar-routine" style="width: 0%" class="bg-emerald-500 transition-all duration-300"></div>
+            <div id="bar-free" style="width: 100%" class="bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]">
+            <div class="flex items-center justify-between bg-indigo-50/80 dark:bg-indigo-950/40 px-2.5 py-1.5 rounded-xl">
+              <span class="font-semibold text-indigo-900 dark:text-indigo-200">Study/Options</span>
+              <span id="stat-study-hrs" class="font-mono font-bold text-indigo-700 dark:text-indigo-300">0h</span>
+            </div>
+            <div class="flex items-center justify-between bg-amber-50/80 dark:bg-amber-950/40 px-2.5 py-1.5 rounded-xl">
+              <span class="font-semibold text-amber-900 dark:text-amber-200">Duty/Shift</span>
+              <span id="stat-duty-hrs" class="font-mono font-bold text-amber-700 dark:text-amber-300">0h</span>
+            </div>
+            <div class="flex items-center justify-between bg-sky-50/80 dark:bg-sky-950/40 px-2.5 py-1.5 rounded-xl">
+              <span class="font-semibold text-sky-900 dark:text-sky-200">Sleep/Rest</span>
+              <span id="stat-sleep-hrs" class="font-mono font-bold text-sky-700 dark:text-sky-300">0h</span>
+            </div>
+            <div class="flex items-center justify-between bg-emerald-50/80 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-xl">
+              <span class="font-semibold text-emerald-900 dark:text-emerald-200">Routine</span>
+              <span id="stat-routine-hrs" class="font-mono font-bold text-emerald-700 dark:text-emerald-300">0h</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-1">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">Unallocated</span>
+              <span id="stat-free-hrs" class="font-mono font-bold text-slate-700 dark:text-slate-200">24h</span>
+            </div>
+          </div>
+
+          <div id="overlap-warning-box" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs">
+            <span id="overlap-warning-text">Time conflict detected.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 24-Hour Blocks List -->
+      <div id="timetable-list" class="space-y-2.5"></div>
+    </section>
+
+
+    <section id="view-calendar" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="cal-prev" aria-label="Previous month" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-xl font-bold">&lsaquo;</button>
+          <h2 id="cal-title" class="text-lg font-bold text-center"></h2>
+          <button type="button" id="cal-next" aria-label="Next month" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-xl font-bold">&rsaquo;</button>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+        <div id="cal-summary" class="flex flex-wrap gap-2 text-xs font-semibold"></div>
+      </div>
+      <div id="cal-editor" class="hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3"></div>
+      <div id="cal-upcoming" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- THREE-DOTS (⋮) SLIDE-OVER DRAWER MENU (TO-DO & ALL OTHER TOOLS)       -->
+  <!-- ===================================================================== -->
+  <div id="menu-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-950/65 backdrop-blur-sm opacity-0"></div>
+    <div id="drawer-panel" class="drawer-panel fixed inset-y-0 right-0 w-full max-w-2xl bg-slate-50 dark:bg-slate-950 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col translate-x-full">
+      <!-- Drawer Header -->
+      <div class="bg-indigo-950 text-white px-4 sm:px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold">Tools</h2>
+          <p class="text-[11px] text-indigo-200">To-do, study revision, trade journal, habits, focus timer, backup</p>
+        </div>
+        <button type="button" id="close-menu-btn" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Drawer Tool Tabs -->
+      <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-dtab="todos" class="drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition">To-do</button>
+        <button type="button" data-dtab="study" class="drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition">Study</button>
+        <button type="button" data-dtab="risk" class="drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition">Trades & risk</button>
+        <button type="button" data-dtab="habits" class="drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition">Habits</button>
+        <button type="button" data-dtab="timer" class="drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition">Focus timer</button>
+        <button type="button" data-dtab="backup" class="drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition">Backup & install</button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+
+        <!-- DRAWER TAB 1: TO-DO LIST -->
+        <div id="dtab-todos" class="drawer-tab-pane space-y-3.5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-2.5">Actionable To-Do List</h3>
+            <form id="todo-form" class="grid grid-cols-12 gap-2">
+              <input type="text" id="todo-title-input" required placeholder="Task (e.g., Backtest 10 Nifty ORB setups)..."
+                class="col-span-12 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none" />
+              <select id="todo-priority-input" class="col-span-4 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                <option value="High">High Priority</option><option value="Medium" selected>Medium</option><option value="Low">Low</option>
+              </select>
+              <select id="todo-category-input" class="col-span-4 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                <option value="Study">Study / Options</option><option value="Routine">Routine</option><option value="Duty/Work">Duty / Shift</option><option value="Personal">Personal</option>
+              </select>
+              <select id="todo-duration-input" class="col-span-4 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                <option value="30">30 mins</option><option value="45">45 mins</option><option value="60" selected>1 hour</option><option value="90">1.5 hrs</option><option value="120">2 hrs</option>
+              </select>
+              <button type="submit" class="col-span-12 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition">+ Add To-Do Task</button>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-filter="all" class="todo-filter-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">All</button>
+                <button type="button" data-filter="pending" class="todo-filter-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Pending</button>
+                <button type="button" data-filter="completed" class="todo-filter-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Done</button>
+                <button type="button" data-filter="High" class="todo-filter-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">High</button>
+              </div>
+              <button type="button" id="clear-completed-todos-btn" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline">Clear Done</button>
+            </div>
+          </div>
+          <div id="todo-list-container" class="space-y-2"></div>
+        </div>
+
+        <!-- DRAWER TAB 2: OPTIONS STUDY & 0-5-11 SPACED REVISION -->
+        <div id="dtab-study" class="drawer-tab-pane hidden space-y-3.5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Daily Nifty 50 Charts Backtested</h3>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span>Target:</span>
+                <input type="number" id="study-mcq-goal-input" min="1" max="500" value="15"
+                  class="w-14 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono font-bold text-center text-indigo-600 dark:text-indigo-400" />
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between mb-1.5">
+              <span class="font-mono text-2xl font-extrabold"><span id="study-mcq-current-val">0</span> <span class="text-xs text-slate-400">Charts</span></span>
+              <span id="study-mcq-percent-label" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+              <div id="study-mcq-progress-bar" style="width: 0%" class="h-full bg-indigo-600 transition-all duration-300"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="addStudyQuestions(1)" class="py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">+1</button>
+              <button type="button" onclick="addStudyQuestions(5)" class="py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">+5</button>
+              <button type="button" onclick="addStudyQuestions(10)" class="py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">+10</button>
+              <button type="button" onclick="resetStudyQuestions()" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Reset</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">0–5–11 Day Spaced-Revision Queue</h3>
+                <p class="text-[11px] text-slate-500">Auto-scheduled reviews on Day 0, +5 Days & +11 Days</p>
+              </div>
+              <span id="study-due-summary-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300">0 Due</span>
+            </div>
+            <form id="study-topic-form" class="grid grid-cols-12 gap-2 mb-3">
+              <input type="text" id="topic-subject-input" required placeholder="Pillar (e.g., Option Greeks)"
+                class="col-span-5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input type="text" id="topic-name-input" required placeholder="Setup / Concept name"
+                class="col-span-7 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="col-span-12 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Add Option Concept</button>
+            </form>
+            <div id="study-topics-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- DRAWER TAB 3: RISK GUARDRAILS & TRADE JOURNAL -->
+        <div id="dtab-risk" class="drawer-tab-pane hidden space-y-3.5">
+          <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-4 shadow-md space-y-3">
+            <h3 class="text-sm font-extrabold text-emerald-300">Nifty 50 Capital & Risk Guardrails</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <label class="block text-[10px] font-bold uppercase text-indigo-200">Capital (₹)</label>
+                <input type="number" id="opt-capital-input" min="5000" step="5000" value="100000"
+                  class="w-full mt-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-white/15 font-mono text-sm font-bold text-white" />
+              </div>
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <label class="block text-[10px] font-bold uppercase text-rose-200">Max Risk / Trade (%)</label>
+                <input type="number" id="opt-risk-pct-input" min="0.5" max="5" step="0.5" value="1.5"
+                  class="w-full mt-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-white/15 font-mono text-sm font-bold text-rose-300" />
+              </div>
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <span class="block text-[10px] font-bold uppercase text-amber-200">Max SL / Trade</span>
+                <span id="opt-max-sl-display" class="font-mono text-base font-extrabold text-amber-300">₹1,500</span>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <span class="block text-[10px] font-bold uppercase text-emerald-200">Daily 2R Kill-Switch</span>
+                <span id="opt-daily-kill-display" class="font-mono text-base font-extrabold text-emerald-300">₹3,000 Max</span>
+              </div>
+            </div>
+            <div id="opt-rules-checklist" class="space-y-1.5 pt-1"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-2">Paper & Live Trade Journal (12-Hr AM/PM)</h3>
+            <form id="opt-trade-form" class="grid grid-cols-12 gap-2 mb-3">
+              <input type="text" id="opt-trade-setup" required placeholder="Setup (e.g., 9:25 AM PDH Pullback CE)"
+                class="col-span-6 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <select id="opt-trade-type" class="col-span-3 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                <option value="Paper">Paper</option><option value="Live">Live</option>
+              </select>
+              <input type="number" id="opt-trade-pnl" step="50" placeholder="P&L ₹"
+                class="col-span-3 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold text-center" />
+              <button type="submit" class="col-span-12 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Log Trade Entry</button>
+            </form>
+            <div id="opt-trade-logs-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- DRAWER TAB 4: HABIT TRACKER -->
+        <div id="dtab-habits" class="drawer-tab-pane hidden space-y-3.5">
+          <div class="bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 rounded-3xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-extrabold text-teal-900 dark:text-teal-200">🔋 Low-Energy Streak-Saver Mode</h4>
+              <p class="text-[11px] text-teal-700 dark:text-teal-300">Switch to smaller baseline targets on heavy shift days.</p>
+            </div>
+            <button type="button" id="toggle-low-energy-btn" class="px-3 py-2 rounded-xl text-xs font-extrabold shrink-0">OFF</button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-2.5">Add Daily Habit</h3>
+            <form id="habit-form" class="grid grid-cols-12 gap-2">
+              <select id="habit-icon-input" class="col-span-3 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                <option value="📈">📈</option><option value="🛡️">🛡️</option><option value="📝">📝</option><option value="💧">💧</option><option value="😴">😴</option><option value="🎯">🎯</option>
+              </select>
+              <input type="text" id="habit-title-input" required placeholder="Habit title..."
+                class="col-span-9 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input type="text" id="habit-baseline-input" placeholder="Low-energy baseline (e.g., 3 charts)"
+                class="col-span-8 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="col-span-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">+ Save</button>
+            </form>
+          </div>
+
+          <div id="habits-weekly-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- DRAWER TAB 5: FOCUS TIMER -->
+        <div id="dtab-timer" class="drawer-tab-pane hidden space-y-3.5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm flex flex-col items-center text-center">
+            <div class="flex flex-wrap justify-center gap-1.5 mb-4">
+              <button type="button" data-mins="25" data-label="25m Study Sprint" class="timer-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">25m Study</button>
+              <button type="button" data-mins="45" data-label="45m Chart Replay" class="timer-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">45m Backtest</button>
+              <button type="button" data-mins="60" data-label="60m Deep Greeks" class="timer-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">60m Deep</button>
+              <button type="button" data-mins="10" data-label="10m Break" class="timer-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">10m Break</button>
+            </div>
+
+            <div class="relative w-44 h-44 flex items-center justify-center my-1">
+              <svg class="w-full h-full" viewBox="0 0 120 120">
+                <circle class="text-slate-100 dark:text-slate-800" stroke-width="8" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" />
+                <circle id="timer-progress-ring" class="progress-ring__circle text-indigo-600 dark:text-indigo-400" stroke-width="8" stroke-dasharray="326.72" stroke-dashoffset="0" stroke-linecap="round" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="timer-display" class="font-mono text-3xl font-extrabold text-slate-900 dark:text-white">25:00</span>
+                <span id="timer-mode-label" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">25m Study Sprint</span>
+              </div>
+            </div>
+
+            <input type="text" id="timer-subject-input" placeholder="Focus topic (e.g., Nifty 5-Min ORB Replay)..."
+              class="w-full max-w-xs mt-3 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-center" />
+
+            <div class="flex items-center gap-2.5 mt-4">
+              <button type="button" id="timer-start-btn" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">Start</button>
+              <button type="button" id="timer-pause-btn" class="hidden px-5 py-2.5 rounded-2xl bg-amber-500 text-white text-xs font-bold shadow">Pause</button>
+              <button type="button" id="timer-reset-btn" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Reset</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Completed Sessions (<span id="total-focused-badge">0 mins</span>)</h3>
+              <button type="button" id="clear-focus-logs-btn" class="text-[11px] font-bold text-rose-600">Clear</button>
+            </div>
+            <div id="focus-log-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- DRAWER TAB 6: BACKUP & ANDROID APK / PWA PACKAGING GUIDE -->
+        <div id="dtab-backup" class="drawer-tab-pane hidden space-y-3.5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Backup, Export (12-Hr AM/PM) & Reset</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="export-json-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-bold">Download JSON Backup</button>
+              <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Export 12-Hr CSV</button>
+              <label class="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer">
+                <span>Restore JSON</span>
+                <input type="file" id="import-json-input" accept=".json" class="hidden" />
+              </label>
+              <button type="button" id="factory-reset-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold">Factory Reset</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <h3 class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">📱 How to Install on Android or Build an Android APK</h3>
+            <p><strong>Option 1 — Instant Install (Zero PC Needed):</strong> Host <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">study_planner_24hr.html</code> as <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">index.html</code> on GitHub Pages / Netlify, open in Chrome on Android, and tap <strong>⋮ → Add to Home screen / Install App</strong>.</p>
+            <p><strong>Option 2 — Build a Signed Android APK with Capacitor:</strong></p>
+            <pre class="p-3 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto leading-relaxed">mkdir nifty-shift-planner && cd nifty-shift-planner
+npm init -y
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "Nifty Shift Planner" "com.nifty.shiftplanner" --web-dir=www
+mkdir www && cp ../study_planner_24hr.html www/index.html
+npx cap add android && npx cap sync android
+cd android && ./gradlew assembleDebug</pre>
+            <p class="text-[11px] text-slate-400">Your installable APK will be generated at <code class="font-mono">android/app/build/outputs/apk/debug/app-debug.apk</code>.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADD / EDIT 24-HOUR TIME BLOCK MODAL (STRICT 12-HOUR AM/PM SELECTORS)  -->
+  <!-- ===================================================================== -->
+  <div id="block-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Add 24-Hour Time Block</h3>
+        <button type="button" onclick="closeBlockModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">✕</button>
+      </div>
+
+      <form id="block-form" class="space-y-3.5">
+        <input type="hidden" id="block-id-input" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Activity / Session Title</label>
+          <input type="text" id="block-title-input" required placeholder="e.g., Nifty 50 5-Min Chart Replay"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Start Time (12-Hr AM/PM)</label>
+            <div class="grid grid-cols-3 gap-1">
+              <select id="block-start-hour" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold"></select>
+              <select id="block-start-min" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold"></select>
+              <select id="block-start-ampm" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold">
+                <option value="AM">AM</option><option value="PM">PM</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">End Time (12-Hr AM/PM)</label>
+            <div class="grid grid-cols-3 gap-1">
+              <select id="block-end-hour" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold"></select>
+              <select id="block-end-min" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold"></select>
+              <select id="block-end-ampm" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold">
+                <option value="AM">AM</option><option value="PM">PM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] bg-indigo-50/80 dark:bg-indigo-950/50 px-3 py-1.5 rounded-xl">
+          <span>Duration: <strong id="modal-duration-preview" class="font-mono text-indigo-700 dark:text-indigo-300">2h</strong></span>
+          <button type="button" id="set-midnight-end-btn" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">End at 12:00 AM (Midnight)</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <select id="block-category-input" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <option value="Deep Study">Deep Study / Options</option>
+              <option value="Revision/Practice">Revision / Backtest</option>
+              <option value="Duty/Work">Duty / Shift</option>
+              <option value="Sleep/Rest">Sleep / Rest</option>
+              <option value="Meals/Routine">Meals / Routine</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Color Tag</label>
+            <div class="flex items-center gap-2 pt-1.5" id="color-picker-group">
+              <button type="button" data-color="indigo" class="color-choice w-6 h-6 rounded-full bg-indigo-600"></button>
+              <button type="button" data-color="violet" class="color-choice w-6 h-6 rounded-full bg-violet-600"></button>
+              <button type="button" data-color="amber" class="color-choice w-6 h-6 rounded-full bg-amber-500"></button>
+              <button type="button" data-color="sky" class="color-choice w-6 h-6 rounded-full bg-sky-500"></button>
+              <button type="button" data-color="emerald" class="color-choice w-6 h-6 rounded-full bg-emerald-500"></button>
+              <button type="button" data-color="rose" class="color-choice w-6 h-6 rounded-full bg-rose-500"></button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Notes / Trading Rule (Optional)</label>
+          <textarea id="block-notes-input" rows="2" placeholder="Specific Nifty levels, setups, or rules..."
+            class="w-full px-3.5 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeBlockModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md">Save Time Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 id="confirm-modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">Confirm Action</h3>
+      <p id="confirm-modal-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5">Are you sure?</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // =====================================================================
+        // 1. CONSTANTS & STRICT 12-HOUR AM/PM TIME UTILITIES
+        // =====================================================================
+        const STORAGE_KEY = 'nifty50_4shifts_pwa_planner_v1';
+        const SHIFTS = {
+          morning: { key: 'morning', icon: '🌅', name: 'Morning Shift', windowText: '8:00 AM – 2:00 PM' },
+          evening: { key: 'evening', icon: '🌇', name: 'Evening Shift', windowText: '1:00 PM – 8:00 PM' },
+          night:   { key: 'night',   icon: '🌙', name: 'Night Shift',   windowText: '8:00 PM – 8:00 AM' },
+          general: { key: 'general', icon: '☀️', name: 'General Shift', windowText: '9:00 AM – 4:00 PM' }
+        };
+
+        const SPACED_INTERVALS = [0, 5, 11];
+        const SPACED_LABELS = ['Stage 1 (Day 0)', 'Stage 2 (+5 Days)', 'Stage 3 (+11 Days)', 'Edge Mastered ✓'];
+        const RING_CIRCUMFERENCE = 326.72;
+
+        const COLOR_STYLES = {
+          indigo:  { border: 'border-l-indigo-600',  bg: 'bg-indigo-50/70 dark:bg-indigo-950/30',   badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-200' },
+          violet:  { border: 'border-l-violet-600',  bg: 'bg-violet-50/70 dark:bg-violet-950/30',   badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/70 dark:text-violet-200' },
+          amber:   { border: 'border-l-amber-500',   bg: 'bg-amber-50/70 dark:bg-amber-950/30',     badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200' },
+          sky:     { border: 'border-l-sky-500',     bg: 'bg-sky-50/70 dark:bg-sky-950/30',         badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200' },
+          emerald: { border: 'border-l-emerald-500', bg: 'bg-emerald-50/70 dark:bg-emerald-950/30', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200' },
+          rose:    { border: 'border-l-rose-500',    bg: 'bg-rose-50/70 dark:bg-rose-950/30',       badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/70 dark:text-rose-200' }
+        };
+
+        const generateId = () => 'id_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+        const escapeHtml = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        function timeToMinutes(timeStr) {
+          if (!timeStr) return 0;
+          const [h, m] = timeStr.split(':').map(Number);
+          return (h === 24 && m === 0) ? 1440 : (h * 60) + (m || 0);
+        }
+
+        function minutesToCanonical24(totalMins) {
+          const m = Math.max(0, Math.min(1440, Math.round(totalMins)));
+          if (m === 1440) return '24:00';
+          return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+        }
+
+        function format12Hour(timeStr) {
+          if (!timeStr) return '12:00 AM';
+          const [rawH, rawM] = timeStr.split(':').map(Number);
+          const m = String(rawM || 0).padStart(2, '0');
+          if (rawH === 24 || rawH === 0) return `12:${m} AM`;
+          if (rawH === 12) return `12:${m} PM`;
+          return rawH > 12 ? `${rawH - 12}:${m} PM` : `${rawH}:${m} AM`;
+        }
+
+        function formatClock12Hour(dateObj) {
+          let h = dateObj.getHours();
+          const m = String(dateObj.getMinutes()).padStart(2, '0');
+          const s = String(dateObj.getSeconds()).padStart(2, '0');
+          const ampm = h >= 12 ? 'PM' : 'AM';
+          h = h % 12 || 12;
+          return `${h}:${m}:${s} ${ampm}`;
+        }
+
+        function minutesToDurationText(mins) {
+          if (mins <= 0) return '0m';
+          const h = Math.floor(mins / 60);
+          const m = mins % 60;
+          if (h === 0) return `${m}m`;
+          if (m === 0) return `${h}h`;
+          return `${h}h ${m}m`;
+        }
+
+        function toLocalDateKey(d) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getOffsetDateKey(offsetDays) {
+          const d = new Date();
+          d.setHours(12, 0, 0, 0);
+          d.setDate(d.getDate() + offsetDays);
+          return toLocalDateKey(d);
+        }
+
+        // =====================================================================
+        // 2. COMPLETE 24-HOUR SCHEDULES FOR ALL 4 SHIFTS
+        // =====================================================================
+        const SHIFT_BLUEPRINTS = {
+          // 1) MORNING SHIFT: 8:00 AM – 2:00 PM
+          morning: [
+            { start: '00:00', end: '05:30', title: 'Core Night Sleep', category: 'Sleep/Rest', color: 'sky', notes: '7h total sleep for crisp morning focus.', done: false },
+            { start: '05:30', end: '06:00', title: 'Wake Up, Hydration & Morning Reset', category: 'Meals/Routine', color: 'emerald', notes: '500ml water + fresh start.', done: false },
+            { start: '06:00', end: '07:30', title: 'Pre-Market Nifty 50 Levels & Option Chain Prep', category: 'Deep Study', color: 'indigo', notes: 'Mark PDH/PDL, GIFT Nifty, Max Pain & Key OI Walls before shift.', done: false },
+            { start: '07:30', end: '08:00', title: 'Breakfast & Shift Commute', category: 'Meals/Routine', color: 'emerald', notes: 'Ready for 8:00 AM duty start.', done: false },
+            { start: '08:00', end: '14:00', title: 'Morning Shift Duty (8:00 AM – 2:00 PM)', category: 'Duty/Work', color: 'amber', notes: 'Focus on duty; only pre-set limit alerts on 9:15 AM opening range.', done: false },
+            { start: '14:00', end: '15:30', title: 'Lunch, Post-Shift Rest & Closing Bell Check (2:00 PM – 3:30 PM)', category: 'Meals/Routine', color: 'emerald', notes: 'Eat lunch + observe final hour Nifty 50 closing trend.', done: false },
+            { start: '15:30', end: '18:30', title: 'Options Study Block 1: Nifty 5-Min Chart Replay & Backtest', category: 'Deep Study', color: 'indigo', notes: 'Replay today’s 5m/15m price action + backtest 15 setups.', done: false },
+            { start: '18:30', end: '20:30', title: 'Options Study Block 2: Option Greeks, IV & OI Analysis', category: 'Deep Study', color: 'violet', notes: 'Master Delta, Theta decay curves & ATM strike selection.', done: false },
+            { start: '20:30', end: '21:30', title: 'Dinner & Screen-Free Personal Break', category: 'Meals/Routine', color: 'emerald', notes: 'Relaxed dinner away from screens.', done: false },
+            { start: '21:30', end: '22:30', title: 'Trade Journal Audit & 0-5-11 Spaced Revision', category: 'Revision/Practice', color: 'rose', notes: 'Review due concepts & write tomorrow’s max risk rule.', done: false },
+            { start: '22:30', end: '24:00', title: 'Night Sleep (Part 1)', category: 'Sleep/Rest', color: 'sky', notes: 'Lights out by 10:30 PM.', done: false }
+          ],
+
+          // 2) EVENING SHIFT: 1:00 PM – 8:00 PM
+          evening: [
+            { start: '00:00', end: '07:00', title: 'Core Night Sleep', category: 'Sleep/Rest', color: 'sky', notes: '7 hours uninterrupted recovery sleep.', done: false },
+            { start: '07:00', end: '07:30', title: 'Wake Up, Hydration & Morning Refresh', category: 'Meals/Routine', color: 'emerald', notes: '500ml water + fresh mind.', done: false },
+            { start: '07:30', end: '09:00', title: 'Pre-Market Nifty Analysis & Option Greeks Study', category: 'Deep Study', color: 'indigo', notes: 'Map Support/Resistance, OI walls & define A+ setups before 9:15 AM.', done: false },
+            { start: '09:00', end: '11:30', title: 'Live Nifty 50 Morning Market Session (9:15 AM – 11:30 AM)', category: 'Deep Study', color: 'violet', notes: 'Execute A+ setups with strict 1.5% SL cap & max 2 trades.', done: false },
+            { start: '11:30', end: '13:00', title: 'Early Lunch, Post-Market Notes & Shift Commute', category: 'Meals/Routine', color: 'emerald', notes: 'Save morning trade screenshots before 1:00 PM duty.', done: false },
+            { start: '13:00', end: '20:00', title: 'Evening Shift Duty (1:00 PM – 8:00 PM)', category: 'Duty/Work', color: 'amber', notes: 'Full focus on duty; markets close at 3:30 PM.', done: false },
+            { start: '20:00', end: '21:30', title: 'Dinner, Evening Walk & Post-Shift Decompress', category: 'Meals/Routine', color: 'emerald', notes: 'Recharge after shift.', done: false },
+            { start: '21:30', end: '23:00', title: 'Nifty 50 EOD Chart Replay, Journal & 0-5-11 Revision', category: 'Revision/Practice', color: 'indigo', notes: 'Review afternoon market move & log rule adherence.', done: false },
+            { start: '23:00', end: '24:00', title: 'Wind Down & Night Sleep (Part 1)', category: 'Sleep/Rest', color: 'sky', notes: 'Lights out by 11:30 PM for 7.5h sleep.', done: false }
+          ],
+
+          // 3) NIGHT SHIFT: 8:00 PM – 8:00 AM
+          night: [
+            { start: '00:00', end: '02:00', title: 'Night Shift Duty — Core Operations (12:00 AM – 2:00 AM)', category: 'Duty/Work', color: 'amber', notes: 'Mid-night duty block.', done: false },
+            { start: '02:00', end: '03:30', title: 'Quiet-Hour Option Theory & Strategy Reading', category: 'Deep Study', color: 'indigo', notes: 'Read Option Greeks, Price Action & Risk Management notes during low-traffic window.', done: false },
+            { start: '03:30', end: '08:00', title: 'Night Shift Duty — Morning Handover (3:30 AM – 8:00 AM)', category: 'Duty/Work', color: 'amber', notes: 'Complete shift handover cleanly by 8:00 AM.', done: false },
+            { start: '08:00', end: '09:00', title: 'Commute Home, Light Breakfast & Wind Down', category: 'Meals/Routine', color: 'emerald', notes: 'Avoid heavy caffeine & bright screens before daytime sleep.', done: false },
+            { start: '09:00', end: '15:30', title: 'Daytime Recovery Sleep (6.5 Hours)', category: 'Sleep/Rest', color: 'sky', notes: 'Dark room, silent phone — essential recovery for night shift.', done: false },
+            { start: '15:30', end: '16:30', title: 'Wake Up, Refresh & EOD Nifty 50 Close Check', category: 'Meals/Routine', color: 'emerald', notes: 'Hydrate & check daily Nifty 50 candle + FII/DII data.', done: false },
+            { start: '16:30', end: '19:00', title: 'Nifty 50 5-Min Chart Replay, Backtest & 0-5-11 Revision', category: 'Deep Study', color: 'violet', notes: 'Replay full day’s Nifty 5-min chart & backtest 15 setups.', done: false },
+            { start: '19:00', end: '20:00', title: 'Dinner & Commute to Night Shift', category: 'Meals/Routine', color: 'emerald', notes: 'Ready for 8:00 PM duty.', done: false },
+            { start: '20:00', end: '24:00', title: 'Night Shift Duty — Evening Block (8:00 PM – 12:00 AM)', category: 'Duty/Work', color: 'amber', notes: 'First half of night shift.', done: false }
+          ],
+
+          // 4) GENERAL SHIFT: 9:00 AM – 4:00 PM
+          general: [
+            { start: '00:00', end: '05:30', title: 'Core Night Sleep', category: 'Sleep/Rest', color: 'sky', notes: 'Uninterrupted rest for emotional discipline & focus.', done: false },
+            { start: '05:30', end: '06:00', title: 'Wake Up, Hydration & Mental Reset', category: 'Meals/Routine', color: 'emerald', notes: '500ml water + fresh start.', done: false },
+            { start: '06:00', end: '08:00', title: 'Options Study Block 1: Price Action, Greeks & OI Theory', category: 'Deep Study', color: 'indigo', notes: 'Study candlestick structure, Support/Resistance, Delta/Theta & India VIX.', done: false },
+            { start: '08:00', end: '09:00', title: 'Breakfast, Pre-Market Nifty Levels & Shift Commute', category: 'Meals/Routine', color: 'emerald', notes: 'Mark PDH/PDL, GIFT Nifty, Max Pain & Key OI walls before 9:00 AM.', done: false },
+            { start: '09:00', end: '16:00', title: 'General Shift Duty (9:00 AM – 4:00 PM + Open/Close Windows)', category: 'Duty/Work', color: 'amber', notes: 'Controlled 9:15–9:45 AM open & 3:00–3:25 PM close checks with hard SL only.', done: false },
+            { start: '16:00', end: '17:30', title: 'Post-Shift Rest, Evening Walk & EOD Nifty Candle Check', category: 'Meals/Routine', color: 'emerald', notes: 'Decompress after work + log Nifty 50 daily candle close.', done: false },
+            { start: '17:30', end: '20:00', title: 'Options Study Block 2: Nifty 50 5-Min Chart Replay & Backtesting', category: 'Deep Study', color: 'indigo', notes: 'Backtest 15 historical 5-min/15-min Nifty charts + log entry/SL rules.', done: false },
+            { start: '20:00', end: '21:00', title: 'Dinner & Screen-Free Personal Break', category: 'Meals/Routine', color: 'emerald', notes: 'Relaxed dinner away from charts.', done: false },
+            { start: '21:00', end: '22:00', title: 'Trade Journal Audit & 0-5-11 Spaced Revision', category: 'Revision/Practice', color: 'violet', notes: 'Review today’s mistakes, risk adherence & due option concepts.', done: false },
+            { start: '22:00', end: '22:30', title: 'Next-Day Watchlist, Max Loss Rule & Wind Down', category: 'Meals/Routine', color: 'rose', notes: 'Write tomorrow’s Nifty key levels & max ₹ loss limit.', done: false },
+            { start: '22:30', end: '24:00', title: 'Night Sleep (Part 1)', category: 'Sleep/Rest', color: 'sky', notes: 'Lights out by 10:30 PM for 7h total sleep.', done: false }
+          ]
+        };
+
+        const cloneShiftBlueprint = (shiftKey) => (SHIFT_BLUEPRINTS[shiftKey] || SHIFT_BLUEPRINTS.general).map(b => ({ ...b, id: generateId() }));
+
+        function getDefaultState() {
+          const t0 = getOffsetDateKey(0), t1 = getOffsetDateKey(-1), t2 = getOffsetDateKey(-2);
+          return {
+            theme: 'light',
+            remindersEnabled: false,
+            activeShift: 'general',
+            shiftSchedules: {
+              morning: cloneShiftBlueprint('morning'),
+              evening: cloneShiftBlueprint('evening'),
+              night:   cloneShiftBlueprint('night'),
+              general: cloneShiftBlueprint('general')
+            },
+            study: {
+              mcqGoal: 15,
+              mcqCurrent: 5,
+              capital: 100000,
+              riskPct: 1.5,
+              rulesChecklist: [
+                { id: 'rule_sl', label: 'Hard Stop-Loss placed immediately (Max 1.5% capital)', done: true },
+                { id: 'rule_setup', label: 'A+ Setup confirmed on 15m/5m Nifty structure (No FOMO)', done: true },
+                { id: 'rule_limit', label: 'Max 2 trades/day & 2R daily loss kill-switch respected', done: false },
+                { id: 'rule_iv', label: 'Checked India VIX, ATM strike liquidity & Theta window', done: false }
+              ],
+              tradeLogs: [
+                { id: generateId(), setup: 'Nifty 9:25 AM PDH Breakout Pullback (ATM CE)', type: 'Paper', pnl: 1850, time: '9:35 AM' }
+              ],
+              topics: [
+                { id: 'top_1', subject: 'Option Greeks & Pricing', name: 'Delta, Theta Decay Curve, Gamma Risk & IV Crush', stageIndex: 1, nextDueDate: getOffsetDateKey(0) },
+                { id: 'top_2', subject: 'Nifty 50 Price Action', name: 'PDH/PDL Liquidity Sweeps, Opening Range & VWAP', stageIndex: 2, nextDueDate: getOffsetDateKey(4) },
+                { id: 'top_3', subject: 'Option Chain & OI', name: 'Call/Put Writing Walls, Short Covering & PCR Shifts', stageIndex: 0, nextDueDate: getOffsetDateKey(0) }
+              ]
+            },
+            habits: {
+              lowEnergyMode: false,
+              items: [
+                { id: 'hab_study', icon: '📈', title: 'Option Study & 10+ Chart Backtests', baseline: 'Replay 3 historical Nifty 50 charts', completions: { [t2]: true, [t1]: true, [t0]: true } },
+                { id: 'hab_risk', icon: '🛡️', title: 'Zero Revenge Trades / Hard SL Followed', baseline: 'Zero impulsive entries during shift', completions: { [t2]: true, [t1]: true, [t0]: true } },
+                { id: 'hab_journal', icon: '📝', title: 'Daily Trade Journal & Screenshot Log', baseline: 'Write 3-line lesson from today’s chart', completions: { [t1]: true } },
+                { id: 'hab_water', icon: '💧', title: 'Drink 3L Water', baseline: 'At least 2L (8 glasses) water', completions: { [t1]: true, [t0]: true } },
+                { id: 'hab_sleep', icon: '😴', title: 'Full Sleep Recovery Target Met', baseline: 'Minimum 6 hours uninterrupted sleep', completions: { [t1]: true } }
+              ]
+            },
+            todos: [
+              { id: generateId(), title: 'Backtest 10 Nifty 50 5-Min Opening Range Setups', priority: 'High', category: 'Study', duration: 60, completed: false },
+              { id: generateId(), title: 'Mark Tomorrow’s Nifty PDH, PDL & Major OI Strike Walls', priority: 'High', category: 'Routine', duration: 30, completed: true },
+              { id: generateId(), title: 'Review Option Greeks: Theta Decay on Weekly Expiry', priority: 'Medium', category: 'Study', duration: 45, completed: false }
+            ],
+            focusLogs: [
+              { id: generateId(), subject: 'Nifty 50 Price Action & Option Greeks', minutes: 45, timestamp: 'Today, 7:15 AM' }
+            ]
+          };
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return getDefaultState();
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.shiftSchedules) return getDefaultState();
+            const def = getDefaultState();
+            return {
+              ...def,
+              ...parsed,
+              shiftSchedules: { ...def.shiftSchedules, ...(parsed.shiftSchedules || {}) },
+              study: { ...def.study, ...(parsed.study || {}) },
+              habits: { ...def.habits, ...(parsed.habits || {}) }
+            };
+          } catch (e) {
+            return getDefaultState();
+          }
+        }
+
+        let appState = loadState();
+        let currentView = 'home';
+        let currentDrawerTab = 'todos';
+        let currentTodoFilter = 'all';
+        const alertedBlockKeys = new Set();
+
+        const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} };
+
+        function showToast(message, type = 'info') {
+          const container = document.getElementById('toast-container');
+          if (!container) return;
+          const toast = document.createElement('div');
+          const colors = {
+            info: 'bg-slate-900 text-white border-slate-700',
+            success: 'bg-emerald-600 text-white border-emerald-500',
+            error: 'bg-rose-600 text-white border-rose-500'
+          };
+          toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+          toast.textContent = message;
+          container.appendChild(toast);
+          setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+          const modal = document.getElementById('confirm-modal');
+          document.getElementById('confirm-modal-title').textContent = title;
+          document.getElementById('confirm-modal-message').textContent = message;
+          modal.classList.remove('hidden'); modal.classList.add('flex');
+          const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+          document.getElementById('confirm-cancel-btn').onclick = cleanup;
+          document.getElementById('confirm-ok-btn').onclick = () => { cleanup(); onConfirm(); };
+        }
+
+        // =====================================================================
+        // 3. VIEW NAVIGATION (HOME <-> 24-HOUR SHIFT TIMETABLE) & 3-DOTS DRAWER
+        // =====================================================================
+        // ---- Duty calendar ----
+        const DUTY = {
+          morning: { t: 'M', name: 'Morning', c: '#d99a1f' },
+          evening: { t: 'E', name: 'Evening', c: '#c2573a' },
+          night:   { t: 'N', name: 'Night',   c: '#3b4a8f' },
+          general: { t: 'G', name: 'General', c: '#2b7a7e' },
+          off:     { t: 'Off', name: 'Off',   c: '#8a97a8' }
+        };
+        let calMonth = new Date(); calMonth.setDate(1);
+        let calSelected = null;
+        const calKey = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+
+        function renderCalendar() {
+          const duty = appState.dutyCalendar || (appState.dutyCalendar = {});
+          const y = calMonth.getFullYear(), m = calMonth.getMonth();
+          document.getElementById('cal-title').textContent = calMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+          const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+          const t = new Date(), todayKey = calKey(t.getFullYear(), t.getMonth(), t.getDate());
+          let h = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => '<div class="text-center text-[11px] font-semibold uppercase tracking-wide text-slate-500 py-1">' + d + '</div>').join('');
+          for (let i = 0; i < first; i++) h += '<div></div>';
+          const counts = {};
+          for (let d = 1; d <= days; d++) {
+            const k = calKey(y, m, d), v = DUTY[duty[k]];
+            if (v) counts[duty[k]] = (counts[duty[k]] || 0) + 1;
+            const style = (k === todayKey ? 'box-shadow:0 0 0 2px #f5b544;' : '') + (k === calSelected ? 'background:rgba(31,99,102,.16);' : '');
+            h += '<button type="button" data-day="' + k + '" style="' + style + '" class="relative aspect-square rounded-xl flex flex-col items-center justify-center gap-0.5 border border-slate-200 dark:border-slate-800 text-sm font-semibold"><span>' + d + '</span>' +
+              (v ? '<span style="background:' + v.c + '" class="text-[10px] leading-none font-bold text-white px-1.5 py-0.5 rounded-md">' + v.t + '</span>' : '<span class="h-[14px]"></span>') + ((calItems()[k] || []).some(i => !i.done) ? '<i style="background:#f5b544" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"></i>' : '') + '</button>';
+          }
+          document.getElementById('cal-grid').innerHTML = h;
+          document.getElementById('cal-summary').innerHTML = Object.keys(DUTY).map(k =>
+            '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800"><i style="background:' + DUTY[k].c + '" class="w-2.5 h-2.5 rounded-sm inline-block"></i>' + DUTY[k].name + ' ' + (counts[k] || 0) + '</span>').join('');
+          renderCalEditor();
+          renderUpcoming();
+        }
+
+        const calItems = () => appState.calendarItems || (appState.calendarItems = {});
+        const calEsc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const calSort = a => a.slice().sort((x, y) => (x.time || '99:99').localeCompare(y.time || '99:99'));
+        let calDraft = { text: '', time: '' };
+
+        function renderCalEditor() {
+          const box = document.getElementById('cal-editor');
+          if (!calSelected) { box.classList.add('hidden'); return; }
+          const cur = (appState.dutyCalendar || {})[calSelected];
+          const [y, mo, d] = calSelected.split('-').map(Number);
+          const label = new Date(y, mo - 1, d).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+          const win = cur && SHIFTS[cur] ? ' · ' + SHIFTS[cur].windowText : '';
+          const inp = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm';
+          const rows = calSort(calItems()[calSelected] || []).map(i =>
+            '<div class="flex items-center gap-3"><input type="checkbox" data-toggle="' + i.id + '" ' + (i.done ? 'checked ' : '') + 'aria-label="Done" class="w-5 h-5 accent-teal-700 shrink-0">' +
+            '<span class="flex-1 text-sm ' + (i.done ? 'line-through text-slate-400' : '') + '">' + calEsc(i.text) + '</span>' +
+            (i.time ? '<span class="font-mono text-xs text-slate-500">' + format12Hour(i.time) + '</span>' : '') +
+            '<button type="button" data-del="' + i.id + '" aria-label="Delete" class="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-600">&#10005;</button></div>').join('');
+          box.classList.remove('hidden');
+          box.innerHTML = '<p class="text-sm font-bold">' + label + '<span class="font-medium text-slate-500">' + win + '</span></p><div class="flex flex-wrap gap-2">' +
+            Object.keys(DUTY).map(k => '<button type="button" data-duty="' + k + '" style="' + (cur === k ? 'background:' + DUTY[k].c + ';color:#fff;border-color:transparent;' : '') + '" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">' + DUTY[k].name + '</button>').join('') +
+            '<button type="button" data-duty="" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-500">Clear</button></div>' +
+            '<div class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-3"><div class="flex flex-wrap gap-2">' +
+            '<input id="cal-text" type="text" maxlength="140" placeholder="Type a plan, to-do or reminder" value="' + calEsc(calDraft.text) + '" class="flex-1 min-w-[12rem] ' + inp + '">' +
+            '<input id="cal-time" type="time" value="' + calDraft.time + '" aria-label="Reminder time (optional)" class="' + inp + '">' +
+            '<button type="button" data-add class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Add</button></div>' +
+            '<p class="text-xs text-slate-500">Set a time to get a reminder when the app is open.</p>' + rows + '</div>';
+        }
+
+        function calAddItem() {
+          const text = calDraft.text.trim();
+          if (!text || !calSelected) return;
+          (calItems()[calSelected] = calItems()[calSelected] || []).push({ id: generateId(), text, time: calDraft.time || '', done: false });
+          calDraft = { text: '', time: '' };
+          saveState(); renderCalendar();
+          const el = document.getElementById('cal-text'); if (el) el.focus();
+        }
+
+        function calDayLabel(k) {
+          const [y, m, d] = k.split('-').map(Number);
+          const dt = new Date(y, m - 1, d), t = new Date(); t.setHours(0, 0, 0, 0);
+          const diff = Math.round((dt - t) / 864e5);
+          if (diff === 0) return 'Today';
+          if (diff === 1) return 'Tomorrow';
+          return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+        }
+
+        function renderUpcoming() {
+          const t = new Date(), todayKey = calKey(t.getFullYear(), t.getMonth(), t.getDate());
+          const rows = [];
+          Object.keys(calItems()).sort().forEach(k => { if (k >= todayKey) calSort(calItems()[k].filter(i => !i.done)).forEach(i => rows.push({ k, i })); });
+          document.getElementById('cal-upcoming').innerHTML = '<h3 class="text-sm font-bold">Upcoming</h3>' + (rows.length ?
+            rows.slice(0, 15).map(r => '<button type="button" data-jump="' + r.k + '" class="w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span class="w-24 shrink-0 text-xs font-semibold text-slate-500">' + calDayLabel(r.k) + '</span><span class="flex-1 text-sm">' + calEsc(r.i.text) + '</span>' + (r.i.time ? '<span class="font-mono text-xs text-slate-500">' + format12Hour(r.i.time) + '</span>' : '') + '</button>').join('')
+            : '<p class="text-sm text-slate-500">Nothing planned yet. Tap a date and type a plan or reminder.</p>');
+        }
+
+        const calFired = new Set();
+        function checkCalendarReminders() {
+          const now = new Date(), key = calKey(now.getFullYear(), now.getMonth(), now.getDate());
+          const mins = now.getHours() * 60 + now.getMinutes();
+          (calItems()[key] || []).forEach(i => {
+            if (i.done || !i.time || calFired.has(i.id)) return;
+            const [h, m] = i.time.split(':').map(Number), diff = mins - (h * 60 + m);
+            if (diff >= 0 && diff <= 5) { calFired.add(i.id); playCompletionChime(); showToast('Reminder (' + format12Hour(i.time) + '): ' + i.text, 'info'); }
+          });
+        }
+        setInterval(checkCalendarReminders, 15000);
+
+        document.getElementById('cal-prev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); calSelected = null; renderCalendar(); });
+        document.getElementById('cal-next').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); calSelected = null; renderCalendar(); });
+        document.getElementById('cal-grid').addEventListener('click', e => {
+          const b = e.target.closest('[data-day]'); if (!b) return;
+          calSelected = b.dataset.day; renderCalendar();
+        });
+        document.getElementById('cal-editor').addEventListener('input', e => {
+          if (e.target.id === 'cal-text') calDraft.text = e.target.value;
+          if (e.target.id === 'cal-time') calDraft.time = e.target.value;
+        });
+        document.getElementById('cal-editor').addEventListener('keydown', e => {
+          if (e.key === 'Enter' && e.target.id === 'cal-text') { e.preventDefault(); calAddItem(); }
+        });
+        document.getElementById('cal-editor').addEventListener('click', e => {
+          if (!calSelected) return;
+          const items = calItems();
+          const b = e.target.closest('[data-duty]');
+          if (b) {
+            const duty = appState.dutyCalendar || (appState.dutyCalendar = {});
+            if (b.dataset.duty) duty[calSelected] = b.dataset.duty; else delete duty[calSelected];
+            saveState(); renderCalendar(); return;
+          }
+          if (e.target.closest('[data-add]')) { calAddItem(); return; }
+          const tg = e.target.closest('[data-toggle]');
+          if (tg) { const it = (items[calSelected] || []).find(x => x.id === tg.dataset.toggle); if (it) { it.done = !it.done; saveState(); renderCalendar(); } return; }
+          const dl = e.target.closest('[data-del]');
+          if (dl) {
+            items[calSelected] = (items[calSelected] || []).filter(x => x.id !== dl.dataset.del);
+            if (!items[calSelected].length) delete items[calSelected];
+            saveState(); renderCalendar();
+          }
+        });
+        document.getElementById('cal-upcoming').addEventListener('click', e => {
+          const j = e.target.closest('[data-jump]'); if (!j) return;
+          const [y, m] = j.dataset.jump.split('-').map(Number);
+          calMonth = new Date(y, m - 1, 1); calSelected = j.dataset.jump; renderCalendar();
+          document.getElementById('cal-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        function switchView(viewName) {
+          currentView = viewName;
+          document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
+          document.getElementById('view-timetable').classList.toggle('hidden', viewName !== 'timetable');
+          document.getElementById('view-calendar').classList.toggle('hidden', viewName !== 'calendar');
+          if (viewName === 'calendar') { calMonth = new Date(); calMonth.setDate(1); calSelected = null; renderCalendar(); }
+          if (viewName === 'home') renderHomeShiftCards();
+          if (viewName === 'timetable') renderShiftTimetableView();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectDutyShift(shiftKey, openTimetable = true) {
+          if (!SHIFTS[shiftKey]) return;
+          appState.activeShift = shiftKey;
+          saveState();
+          updateClockAndOngoingSession();
+          renderHomeShiftCards();
+          if (openTimetable) switchView('timetable');
+        }
+
+        document.getElementById('header-home-btn').addEventListener('click', () => switchView('home'));
+        document.getElementById('back-to-home-btn').addEventListener('click', () => switchView('home'));
+        document.getElementById('home-open-active-timetable-btn').addEventListener('click', () => switchView('timetable'));
+
+        document.querySelectorAll('.shift-card').forEach(card => {
+          card.addEventListener('click', () => selectDutyShift(card.dataset.shift, true));
+        });
+
+        document.querySelectorAll('.tt-shift-pill').forEach(pill => {
+          pill.addEventListener('click', () => selectDutyShift(pill.dataset.shift, true));
+        });
+
+        // Three-Dots (⋮) Drawer Controls
+        const menuDrawer = document.getElementById('menu-drawer');
+        const drawerBackdrop = document.getElementById('drawer-backdrop');
+        const drawerPanel = document.getElementById('drawer-panel');
+
+        function openMenuDrawer(initialTab = 'todos') {
+          menuDrawer.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            drawerBackdrop.classList.remove('opacity-0');
+            drawerPanel.classList.remove('translate-x-full');
+          });
+          switchDrawerTab(initialTab);
+        }
+
+        function closeMenuDrawer() {
+          drawerBackdrop.classList.add('opacity-0');
+          drawerPanel.classList.add('translate-x-full');
+          setTimeout(() => menuDrawer.classList.add('hidden'), 260);
+        }
+
+        const appMenu = document.getElementById('app-menu');
+        const menuBtn = document.getElementById('open-menu-btn');
+        function setAppMenu(open) {
+          appMenu.classList.toggle('hidden', !open);
+          menuBtn.setAttribute('aria-expanded', String(open));
+        }
+        menuBtn.addEventListener('click', e => { e.stopPropagation(); setAppMenu(appMenu.classList.contains('hidden')); });
+        document.addEventListener('click', e => { if (!appMenu.contains(e.target)) setAppMenu(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') setAppMenu(false); });
+        appMenu.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', () => {
+          const k = b.dataset.menu;
+          setAppMenu(false);
+          if (k === 'home' || k === 'timetable' || k === 'calendar') {
+            if (!menuDrawer.classList.contains('hidden')) closeMenuDrawer();
+            switchView(k);
+          } else openMenuDrawer(k);
+        }));
+        document.getElementById('close-menu-btn').addEventListener('click', closeMenuDrawer);
+        drawerBackdrop.addEventListener('click', closeMenuDrawer);
+
+        function switchDrawerTab(tabKey) {
+          currentDrawerTab = tabKey;
+          document.querySelectorAll('.drawer-tab-pane').forEach(p => p.classList.add('hidden'));
+          const pane = document.getElementById(`dtab-${tabKey}`);
+          if (pane) pane.classList.remove('hidden');
+
+          document.querySelectorAll('.drawer-tab-btn').forEach(btn => {
+            const active = btn.dataset.dtab === tabKey;
+            btn.className = active
+              ? 'drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-indigo-600 text-white shadow-sm'
+              : 'drawer-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          });
+
+          if (tabKey === 'todos') renderTodos();
+          if (tabKey === 'study') renderStudyDrawer();
+          if (tabKey === 'risk') renderRiskDrawer();
+          if (tabKey === 'habits') renderHabitsDrawer();
+          if (tabKey === 'timer') renderFocusLogs();
+        }
+
+        document.querySelectorAll('.drawer-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchDrawerTab(btn.dataset.dtab));
+        });
+
+
+        // =====================================================================
+        // 4. THEME, LIVE 12-HOUR CLOCK & ONGOING SESSION ENGINE
+        // =====================================================================
+        function applyTheme(theme) {
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.getElementById('icon-sun').classList.toggle('hidden', theme !== 'dark');
+          document.getElementById('icon-moon').classList.toggle('hidden', theme === 'dark');
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+          appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(appState.theme);
+          saveState();
+        });
+
+        function updateReminderToggleUI() {
+          const btn = document.getElementById('reminder-toggle-btn');
+          const badge = document.getElementById('reminder-status-badge');
+          if (appState.remindersEnabled) {
+            btn.classList.add('bg-emerald-500/40', 'border', 'border-emerald-300/50');
+            badge.textContent = 'Alerts On';
+          } else {
+            btn.classList.remove('bg-emerald-500/40', 'border', 'border-emerald-300/50');
+            badge.textContent = 'Off';
+          }
+        }
+
+        document.getElementById('reminder-toggle-btn').addEventListener('click', () => {
+          appState.remindersEnabled = !appState.remindersEnabled;
+          saveState();
+          updateReminderToggleUI();
+          if (appState.remindersEnabled && 'Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+          }
+          showToast(appState.remindersEnabled ? '5-min pre-block alerts enabled (12-Hr AM/PM).' : 'Pre-block alerts turned off.', 'info');
+        });
+
+        function updateClockAndOngoingSession() {
+          const now = new Date();
+          document.getElementById('live-clock').textContent = formatClock12Hour(now);
+          document.getElementById('header-date-display').textContent = now.toLocaleDateString('en-US', {
+            weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+          });
+
+          const shiftMeta = SHIFTS[appState.activeShift] || SHIFTS.general;
+          document.getElementById('home-active-shift-pill').textContent = `${shiftMeta.icon} ${shiftMeta.name} (${shiftMeta.windowText})`;
+
+          const blocks = [...(appState.shiftSchedules[appState.activeShift] || [])]
+            .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+          const nowMins = (now.getHours() * 60) + now.getMinutes();
+          const nowSecsTotal = (nowMins * 60) + now.getSeconds();
+
+          // 5-Min Pre-Block Alert Check
+          if (appState.remindersEnabled) {
+            const todayKey = toLocalDateKey(now);
+            blocks.forEach(b => {
+              const diff = timeToMinutes(b.start) - nowMins;
+              const alertKey = `${todayKey}_${appState.activeShift}_${b.id}`;
+              if (diff > 0 && diff <= 5 && !alertedBlockKeys.has(alertKey)) {
+                alertedBlockKeys.add(alertKey);
+                playCompletionChime();
+                showToast(`Starting in ${diff}m (${format12Hour(b.start)}): ${b.title}`, 'info');
+              }
+            });
+          }
+
+          const activeIdx = blocks.findIndex(b => nowMins >= timeToMinutes(b.start) && nowMins < timeToMinutes(b.end));
+          if (activeIdx !== -1) {
+            const active = blocks[activeIdx];
+            const next = blocks[activeIdx + 1] || blocks[0];
+            const startSecs = timeToMinutes(active.start) * 60;
+            const endSecs = timeToMinutes(active.end) * 60;
+            const totalSecs = Math.max(60, endSecs - startSecs);
+            const elapsedSecs = Math.max(0, Math.min(totalSecs, nowSecsTotal - startSecs));
+            const pct = Math.min(100, Math.max(0, Math.round((elapsedSecs / totalSecs) * 100)));
+            const minsLeft = Math.max(1, timeToMinutes(active.end) - nowMins);
+
+            document.getElementById('home-ongoing-title').textContent = active.title;
+            document.getElementById('home-ongoing-time').textContent = `${format12Hour(active.start)} – ${format12Hour(active.end)}`;
+            document.getElementById('home-ongoing-category').textContent = active.category;
+            document.getElementById('home-ongoing-notes').textContent = active.notes || 'Stay disciplined and execute your current block.';
+            document.getElementById('home-ongoing-remaining').textContent = `${minutesToDurationText(minsLeft)} left`;
+            document.getElementById('home-ongoing-percent').textContent = `${pct}%`;
+            document.getElementById('home-ongoing-bar').style.width = `${pct}%`;
+            document.getElementById('home-next-up-text').textContent = next
+              ? `Next up at ${format12Hour(next.start)}: ${next.title}`
+              : 'End of 24-hour cycle';
+          } else {
+            document.getElementById('home-ongoing-title').textContent = 'Unallocated Buffer Window';
+            document.getElementById('home-ongoing-time').textContent = formatClock12Hour(now);
+            document.getElementById('home-ongoing-category').textContent = 'Free Slot';
+            document.getElementById('home-ongoing-notes').textContent = 'No time block scheduled right now. Open your 24-hour timetable to assign this slot.';
+            document.getElementById('home-ongoing-remaining').textContent = 'Open Slot';
+            document.getElementById('home-ongoing-percent').textContent = '0%';
+            document.getElementById('home-ongoing-bar').style.width = '0%';
+            document.getElementById('home-next-up-text').textContent = blocks[0]
+              ? `First block at ${format12Hour(blocks[0].start)}: ${blocks[0].title}`
+              : 'Add blocks to your timetable';
+          }
+        }
+
+        function renderHomeShiftCards() {
+          Object.keys(SHIFTS).forEach(key => {
+            const isActive = appState.activeShift === key;
+            const badge = document.getElementById(`badge-active-${key}`);
+            if (badge) badge.classList.toggle('hidden', !isActive);
+          });
+
+          document.querySelectorAll('.shift-card').forEach(card => {
+            const isActive = card.dataset.shift === appState.activeShift;
+            card.classList.toggle('border-indigo-600', isActive);
+            card.classList.toggle('dark:border-indigo-500', isActive);
+            card.classList.toggle('ring-2', isActive);
+            card.classList.toggle('ring-indigo-500/25', isActive);
+          });
+        }
+
+        // =====================================================================
+        // 5. DEDICATED 24-HOUR SHIFT TIMETABLE VIEW
+        // =====================================================================
+        function categorizeMinutes(blocks) {
+          let studyMins = 0, dutyMins = 0, sleepMins = 0, routineMins = 0;
+          for (const b of blocks) {
+            const dur = Math.max(0, timeToMinutes(b.end) - timeToMinutes(b.start));
+            if (b.category === 'Deep Study' || b.category === 'Revision/Practice') studyMins += dur;
+            else if (b.category === 'Duty/Work') dutyMins += dur;
+            else if (b.category === 'Sleep/Rest') sleepMins += dur;
+            else routineMins += dur;
+          }
+          const totalPlanned = studyMins + dutyMins + sleepMins + routineMins;
+          const freeMins = Math.max(0, 1440 - totalPlanned);
+          return { studyMins, dutyMins, sleepMins, routineMins, totalPlanned, freeMins };
+        }
+
+        function detectOverlaps(blocks) {
+          const sorted = [...blocks].sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+          const conflicts = [];
+          for (let i = 0; i < sorted.length - 1; i++) {
+            if (timeToMinutes(sorted[i].end) > timeToMinutes(sorted[i + 1].start)) {
+              conflicts.push(`"${sorted[i].title}" (${format12Hour(sorted[i].start)}–${format12Hour(sorted[i].end)}) overlaps with "${sorted[i + 1].title}" (${format12Hour(sorted[i + 1].start)}–${format12Hour(sorted[i + 1].end)}).`);
+            }
+          }
+          return conflicts;
+        }
+
+        function renderShiftTimetableView() {
+          const shiftKey = appState.activeShift;
+          const shiftMeta = SHIFTS[shiftKey] || SHIFTS.general;
+          document.getElementById('tt-heading-title').textContent = `${shiftMeta.icon} ${shiftMeta.name} (${shiftMeta.windowText}) — 24-Hr Timetable`;
+
+          document.querySelectorAll('.tt-shift-pill').forEach(pill => {
+            const active = pill.dataset.shift === shiftKey;
+            pill.className = active
+              ? 'tt-shift-pill py-2 px-2.5 rounded-xl text-xs font-extrabold border border-indigo-600 bg-indigo-600 text-white shadow-sm text-center'
+              : 'tt-shift-pill py-2 px-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-center';
+          });
+
+          const blocks = [...(appState.shiftSchedules[shiftKey] || [])]
+            .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+          const doneCount = blocks.filter(b => b.done).length;
+          document.getElementById('tt-completed-counter').textContent = `${doneCount} / ${blocks.length}`;
+
+          const { studyMins, dutyMins, sleepMins, routineMins, totalPlanned, freeMins } = categorizeMinutes(blocks);
+          document.getElementById('stat-study-hrs').textContent = minutesToDurationText(studyMins);
+          document.getElementById('stat-duty-hrs').textContent = minutesToDurationText(dutyMins);
+          document.getElementById('stat-sleep-hrs').textContent = minutesToDurationText(sleepMins);
+          document.getElementById('stat-routine-hrs').textContent = minutesToDurationText(routineMins);
+          document.getElementById('stat-free-hrs').textContent = minutesToDurationText(freeMins);
+
+          const denom = Math.max(1440, totalPlanned);
+          document.getElementById('bar-study').style.width = `${(studyMins / denom) * 100}%`;
+          document.getElementById('bar-duty').style.width = `${(dutyMins / denom) * 100}%`;
+          document.getElementById('bar-sleep').style.width = `${(sleepMins / denom) * 100}%`;
+          document.getElementById('bar-routine').style.width = `${(routineMins / denom) * 100}%`;
+          document.getElementById('bar-free').style.width = `${(freeMins / denom) * 100}%`;
+
+          const badge = document.getElementById('tt-allocation-badge');
+          if (totalPlanned === 1440) {
+            badge.textContent = '24.0h Full Day Planned ✓';
+            badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          } else if (totalPlanned > 1440) {
+            badge.textContent = `${(totalPlanned / 60).toFixed(1)}h Exceeds 24h!`;
+            badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+          } else {
+            badge.textContent = `${(totalPlanned / 60).toFixed(1)}h / 24h Planned`;
+            badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
+          }
+
+          const conflicts = detectOverlaps(blocks);
+          const warnBox = document.getElementById('overlap-warning-box');
+          if (conflicts.length > 0) {
+            warnBox.classList.remove('hidden');
+            document.getElementById('overlap-warning-text').textContent = conflicts[0];
+          } else {
+            warnBox.classList.add('hidden');
+          }
+
+          const now = new Date();
+          const nowMins = (now.getHours() * 60) + now.getMinutes();
+          const list = document.getElementById('timetable-list');
+
+          if (blocks.length === 0) {
+            list.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-8 text-center text-xs text-slate-400">No blocks scheduled for this shift. Click "+ Add Time Block" above.</div>`;
+            return;
+          }
+
+          list.innerHTML = blocks.map(block => {
+            const style = COLOR_STYLES[block.color] || COLOR_STYLES.indigo;
+            const durMins = Math.max(0, timeToMinutes(block.end) - timeToMinutes(block.start));
+            const isNow = nowMins >= timeToMinutes(block.start) && nowMins < timeToMinutes(block.end);
+
+            return `
+              <div class="border-l-4 ${style.border} ${style.bg} bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm transition ${block.done ? 'opacity-65' : ''} ${isNow ? 'ring-2 ring-indigo-500' : ''}">
+                <div class="flex items-start justify-between gap-2.5">
+                  <div class="flex items-start gap-3 min-w-0 flex-1">
+                    <button type="button" onclick="toggleBlockDone('${block.id}')" aria-label="Mark block completed"
+                      class="mt-0.5 w-6 h-6 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${block.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'}">
+                      ${block.done ? '✓' : ''}
+                    </button>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span class="font-mono text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${format12Hour(block.start)} – ${format12Hour(block.end)}</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">${minutesToDurationText(durMins)}</span>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${style.badge}">${escapeHtml(block.category)}</span>
+                        ${isNow ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">Ongoing Now</span>' : ''}
+                      </div>
+                      <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white ${block.done ? 'line-through text-slate-500' : ''}">${escapeHtml(block.title)}</h4>
+                      ${block.notes ? `<p class="text-xs text-slate-600 dark:text-slate-400 mt-1">${escapeHtml(block.notes)}</p>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="editBlock('${block.id}')" class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-slate-800 transition" title="Edit">✏️</button>
+                    <button type="button" onclick="deleteBlock('${block.id}')" class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition" title="Delete">🗑️</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        window.toggleBlockDone = function(id) {
+          const b = (appState.shiftSchedules[appState.activeShift] || []).find(item => item.id === id);
+          if (b) {
+            b.done = !b.done;
+            saveState();
+            renderShiftTimetableView();
+          }
+        };
+
+        window.deleteBlock = function(id) {
+          appState.shiftSchedules[appState.activeShift] = (appState.shiftSchedules[appState.activeShift] || []).filter(item => item.id !== id);
+          saveState();
+          renderShiftTimetableView();
+          updateClockAndOngoingSession();
+          showToast('Time block removed.', 'info');
+        };
+
+        document.getElementById('reset-daily-checks-btn').addEventListener('click', () => {
+          (appState.shiftSchedules[appState.activeShift] || []).forEach(b => (b.done = false));
+          saveState();
+          renderShiftTimetableView();
+          showToast('Daily completion checks cleared.', 'info');
+        });
+
+        document.getElementById('reset-shift-default-btn').addEventListener('click', () => {
+          const shiftName = SHIFTS[appState.activeShift].name;
+          showConfirmModal('Reset Shift Timetable', `Restore default 24-hour schedule for ${shiftName}?`, () => {
+            appState.shiftSchedules[appState.activeShift] = cloneShiftBlueprint(appState.activeShift);
+            saveState();
+            renderShiftTimetableView();
+            updateClockAndOngoingSession();
+            showToast(`${shiftName} reset to default 24-hour schedule!`, 'success');
+          });
+        });
+
+        // =====================================================================
+        // 6. ADD / EDIT TIME BLOCK MODAL (12-HOUR AM/PM PICKERS)
+        // =====================================================================
+        function populateModalTimeSelectors() {
+          const hoursOpts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+          const minsOpts = Array.from({ length: 12 }, (_, i) => {
+            const m = String(i * 5).padStart(2, '0');
+            return `<option value="${m}">${m}</option>`;
+          }).join('');
+          ['start', 'end'].forEach(prefix => {
+            document.getElementById(`block-${prefix}-hour`).innerHTML = hoursOpts;
+            document.getElementById(`block-${prefix}-min`).innerHTML = minsOpts;
+            ['hour', 'min', 'ampm'].forEach(part => {
+              document.getElementById(`block-${prefix}-${part}`).addEventListener('change', updateModalDurationPreview);
+            });
+          });
+        }
+
+        function setModalTimeSelectors(prefix, canonical24) {
+          const [rawH, rawM] = (canonical24 || '06:00').split(':').map(Number);
+          const snappedM = String((Math.round((rawM || 0) / 5) * 5) % 60).padStart(2, '0');
+          let h12 = 12, ampm = 'AM';
+          if (rawH === 24 || rawH === 0) { h12 = 12; ampm = 'AM'; }
+          else if (rawH === 12) { h12 = 12; ampm = 'PM'; }
+          else if (rawH > 12) { h12 = rawH - 12; ampm = 'PM'; }
+          else { h12 = rawH; ampm = 'AM'; }
+
+          document.getElementById(`block-${prefix}-hour`).value = String(h12);
+          document.getElementById(`block-${prefix}-min`).value = snappedM;
+          document.getElementById(`block-${prefix}-ampm`).value = ampm;
+        }
+
+        function getModalCanonical24(prefix) {
+          const h12 = parseInt(document.getElementById(`block-${prefix}-hour`).value, 10);
+          const min = parseInt(document.getElementById(`block-${prefix}-min`).value, 10);
+          const ampm = document.getElementById(`block-${prefix}-ampm`).value;
+          if (prefix === 'end' && h12 === 12 && min === 0 && ampm === 'AM') return '24:00';
+          let h24 = h12 % 12;
+          if (ampm === 'PM') h24 += 12;
+          return `${String(h24).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+        }
+
+        function updateModalDurationPreview() {
+          const diff = timeToMinutes(getModalCanonical24('end')) - timeToMinutes(getModalCanonical24('start'));
+          const prev = document.getElementById('modal-duration-preview');
+          if (diff <= 0) {
+            prev.textContent = 'Invalid (End must be after Start)';
+            prev.className = 'font-mono text-rose-600 font-bold';
+          } else {
+            prev.textContent = minutesToDurationText(diff);
+            prev.className = 'font-mono text-indigo-700 dark:text-indigo-300 font-bold';
+          }
+        }
+
+        function selectColorChoice(color) {
+          document.querySelectorAll('.color-choice').forEach(btn => {
+            const match = btn.dataset.color === color;
+            btn.classList.toggle('ring-2', match);
+            btn.classList.toggle('ring-offset-2', match);
+            btn.classList.toggle('ring-slate-900', match);
+            btn.classList.toggle('dark:ring-white', match);
+          });
+        }
+
+        document.querySelectorAll('.color-choice').forEach(btn => {
+          btn.addEventListener('click', () => selectColorChoice(btn.dataset.color));
+        });
+
+        document.getElementById('set-midnight-end-btn').addEventListener('click', () => {
+          setModalTimeSelectors('end', '24:00');
+          updateModalDurationPreview();
+        });
+
+        window.openBlockModal = function() {
+          document.getElementById('modal-title').textContent = 'Add Time Block (12-Hr AM/PM)';
+          document.getElementById('block-id-input').value = '';
+          document.getElementById('block-title-input').value = '';
+          document.getElementById('block-notes-input').value = '';
+          document.getElementById('block-category-input').value = 'Deep Study';
+          selectColorChoice('indigo');
+
+          const blocks = [...(appState.shiftSchedules[appState.activeShift] || [])]
+            .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+          const lastEnd = blocks.length > 0 && timeToMinutes(blocks[blocks.length - 1].end) < 1380
+            ? blocks[blocks.length - 1].end
+            : '06:00';
+          setModalTimeSelectors('start', lastEnd);
+          setModalTimeSelectors('end', minutesToCanonical24(Math.min(1440, timeToMinutes(lastEnd) + 60)));
+          updateModalDurationPreview();
+
+          const modal = document.getElementById('block-modal');
+          modal.classList.remove('hidden'); modal.classList.add('flex');
+        };
+
+        window.closeBlockModal = function() {
+          const modal = document.getElementById('block-modal');
+          modal.classList.add('hidden'); modal.classList.remove('flex');
+        };
+
+        window.editBlock = function(id) {
+          const b = (appState.shiftSchedules[appState.activeShift] || []).find(item => item.id === id);
+          if (!b) return;
+          openBlockModal();
+          document.getElementById('modal-title').textContent = 'Edit Time Block (12-Hr AM/PM)';
+          document.getElementById('block-id-input').value = b.id;
+          document.getElementById('block-title-input').value = b.title;
+          setModalTimeSelectors('start', b.start);
+          setModalTimeSelectors('end', b.end);
+          document.getElementById('block-category-input').value = b.category;
+          document.getElementById('block-notes-input').value = b.notes || '';
+          selectColorChoice(b.color || 'indigo');
+          updateModalDurationPreview();
+        };
+
+        document.getElementById('block-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('block-id-input').value;
+          const title = document.getElementById('block-title-input').value.trim();
+          const start = getModalCanonical24('start');
+          const end = getModalCanonical24('end');
+          const category = document.getElementById('block-category-input').value;
+          const notes = document.getElementById('block-notes-input').value.trim();
+          const color = document.querySelector('#color-picker-group .ring-2')?.dataset.color || 'indigo';
+
+          if (!title) return;
+          if (timeToMinutes(end) <= timeToMinutes(start)) {
+            showToast('End time must be after start time (use 12:00 AM for midnight).', 'error');
+            return;
+          }
+
+          const shiftBlocks = appState.shiftSchedules[appState.activeShift] || [];
+          if (id) {
+            const idx = shiftBlocks.findIndex(b => b.id === id);
+            if (idx !== -1) shiftBlocks[idx] = { ...shiftBlocks[idx], title, start, end, category, notes, color };
+          } else {
+            shiftBlocks.push({ id: generateId(), title, start, end, category, notes, color, done: false });
+          }
+
+          appState.shiftSchedules[appState.activeShift] = shiftBlocks;
+          saveState();
+          closeBlockModal();
+          if (currentView === 'timetable') renderShiftTimetableView();
+          updateClockAndOngoingSession();
+          showToast(id ? 'Time block updated!' : 'Time block added!', 'success');
+        });
+
+        // =====================================================================
+        // 7. DRAWER TOOLS: TO-DO LIST, OPTIONS 0-5-11 REV, RISK, HABITS, TIMER
+        // =====================================================================
+        // --- TO-DO LIST ---
+        function renderTodos() {
+          const container = document.getElementById('todo-list-container');
+          let filtered = [...appState.todos];
+          if (currentTodoFilter === 'pending') filtered = filtered.filter(t => !t.completed);
+          else if (currentTodoFilter === 'completed') filtered = filtered.filter(t => t.completed);
+          else if (currentTodoFilter === 'High') filtered = filtered.filter(t => t.priority === 'High');
+
+          if (filtered.length === 0) {
+            container.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center text-xs text-slate-400">No tasks match filter.</div>`;
+            return;
+          }
+
+          const pColors = {
+            High: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
+            Medium: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+            Low: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          };
+
+          container.innerHTML = filtered.map(todo => `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2.5 ${todo.completed ? 'opacity-60' : ''}">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <button type="button" onclick="toggleTodo('${todo.id}')" class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${todo.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'}">${todo.completed ? '✓' : ''}</button>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate ${todo.completed ? 'line-through text-slate-500' : ''}">${escapeHtml(todo.title)}</div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pColors[todo.priority] || pColors.Medium}">${todo.priority}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHtml(todo.category)}</span>
+                    <span class="text-[10px] font-mono text-slate-400">${minutesToDurationText(todo.duration)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="scheduleTodoToActiveShift('${todo.id}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">+ Schedule</button>
+                <button type="button" onclick="deleteTodo('${todo.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600">🗑️</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        document.getElementById('todo-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const title = document.getElementById('todo-title-input').value.trim();
+          if (!title) return;
+          appState.todos.unshift({
+            id: generateId(),
+            title,
+            priority: document.getElementById('todo-priority-input').value,
+            category: document.getElementById('todo-category-input').value,
+            duration: parseInt(document.getElementById('todo-duration-input').value, 10) || 60,
+            completed: false
+          });
+          document.getElementById('todo-title-input').value = '';
+          saveState();
+          renderTodos();
+          showToast('Task added to To-Do list!', 'success');
+        });
+
+        window.toggleTodo = function(id) {
+          const t = appState.todos.find(i => i.id === id);
+          if (t) { t.completed = !t.completed; saveState(); renderTodos(); }
+        };
+
+        window.deleteTodo = function(id) {
+          appState.todos = appState.todos.filter(i => i.id !== id);
+          saveState();
+          renderTodos();
+        };
+
+        window.scheduleTodoToActiveShift = function(id) {
+          const t = appState.todos.find(i => i.id === id);
+          if (!t) return;
+          closeMenuDrawer();
+          switchView('timetable');
+          openBlockModal();
+          document.getElementById('block-title-input').value = t.title;
+          document.getElementById('block-category-input').value = t.category === 'Duty/Work' ? 'Duty/Work' : t.category === 'Routine' ? 'Meals/Routine' : 'Deep Study';
+          const now = new Date();
+          const startM = (now.getHours() * 60) + (Math.ceil(now.getMinutes() / 5) * 5);
+          setModalTimeSelectors('start', minutesToCanonical24(startM));
+          setModalTimeSelectors('end', minutesToCanonical24(Math.min(1440, startM + (t.duration || 60))));
+          updateModalDurationPreview();
+        };
+
+        document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentTodoFilter = btn.dataset.filter;
+            document.querySelectorAll('.todo-filter-btn').forEach(b => {
+              b.className = b === btn
+                ? 'todo-filter-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+                : 'todo-filter-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            });
+            renderTodos();
+          });
+        });
+
+        document.getElementById('clear-completed-todos-btn').addEventListener('click', () => {
+          appState.todos = appState.todos.filter(t => !t.completed);
+          saveState();
+          renderTodos();
+        });
+
+        // --- OPTIONS STUDY & 0-5-11 SPACED REVISION ---
+        function renderStudyDrawer() {
+          const s = appState.study;
+          const pct = Math.min(100, Math.round(((s.mcqCurrent || 0) / Math.max(1, s.mcqGoal || 15)) * 100));
+          document.getElementById('study-mcq-goal-input').value = s.mcqGoal;
+          document.getElementById('study-mcq-current-val').textContent = s.mcqCurrent;
+          document.getElementById('study-mcq-percent-label').textContent = `${pct}%`;
+          document.getElementById('study-mcq-progress-bar').style.width = `${pct}%`;
+
+          const todayKey = getOffsetDateKey(0);
+          const topics = s.topics || [];
+          const dueCount = topics.filter(t => t.stageIndex < 3 && t.nextDueDate <= todayKey).length;
+          document.getElementById('study-due-summary-pill').textContent = `${dueCount} Due Today`;
+
+          document.getElementById('study-topics-list').innerHTML = topics.map(t => {
+            const isMastered = t.stageIndex >= 3;
+            const isDue = !isMastered && t.nextDueDate <= todayKey;
+            return `<div class="p-3 rounded-2xl border flex items-center justify-between gap-2 ${isDue ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'}">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300">${escapeHtml(t.subject)}</span>
+                  <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-300">${SPACED_LABELS[Math.min(3, t.stageIndex || 0)]}</span>
+                  ${isDue ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-rose-600 text-white">Due</span>' : ''}
+                </div>
+                <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(t.name)}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${isMastered ? 'Completed 0-5-11 Cycle' : `Next Review: ${t.nextDueDate}`}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${!isMastered ? `<button type="button" onclick="markTopicReviewed('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">✓ Review</button>` : ''}
+                <button type="button" onclick="deleteStudyTopic('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-600">🗑️</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+
+        document.getElementById('study-mcq-goal-input').addEventListener('change', e => {
+          const v = parseInt(e.target.value, 10);
+          if (v > 0) { appState.study.mcqGoal = v; saveState(); renderStudyDrawer(); }
+        });
+        window.addStudyQuestions = function(n) { appState.study.mcqCurrent += n; saveState(); renderStudyDrawer(); showToast(`+${n} Nifty charts logged!`, 'success'); };
+        window.resetStudyQuestions = function() { appState.study.mcqCurrent = 0; saveState(); renderStudyDrawer(); };
+
+        document.getElementById('study-topic-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const subject = document.getElementById('topic-subject-input').value.trim();
+          const name = document.getElementById('topic-name-input').value.trim();
+          if (!subject || !name) return;
+          appState.study.topics.unshift({ id: generateId(), subject, name, stageIndex: 0, nextDueDate: getOffsetDateKey(0) });
+          document.getElementById('topic-name-input').value = '';
+          saveState();
+          renderStudyDrawer();
+          showToast('Concept added to 0-5-11 spaced revision!', 'success');
+        });
+
+        window.markTopicReviewed = function(id) {
+          const t = (appState.study.topics || []).find(i => i.id === id);
+          if (!t) return;
+          const next = Math.min(3, (t.stageIndex || 0) + 1);
+          t.stageIndex = next;
+          t.nextDueDate = next < 3 ? getOffsetDateKey(SPACED_INTERVALS[next]) : 'Mastered';
+          saveState();
+          renderStudyDrawer();
+          showToast(next < 3 ? `Reviewed! Next review in +${SPACED_INTERVALS[next]} days.` : 'Concept mastered!', 'success');
+        };
+
+        window.deleteStudyTopic = function(id) {
+          appState.study.topics = (appState.study.topics || []).filter(t => t.id !== id);
+          saveState();
+          renderStudyDrawer();
+        };
+
+        // --- RISK GUARDRAILS & TRADE JOURNAL ---
+        function renderRiskDrawer() {
+          const s = appState.study;
+          const cap = Number(s.capital) || 100000;
+          const riskPct = Number(s.riskPct) || 1.5;
+          const maxSl = Math.round((cap * riskPct) / 100);
+
+          document.getElementById('opt-capital-input').value = cap;
+          document.getElementById('opt-risk-pct-input').value = riskPct;
+          document.getElementById('opt-max-sl-display').textContent = `₹${maxSl.toLocaleString('en-IN')}`;
+          document.getElementById('opt-daily-kill-display').textContent = `₹${(maxSl * 2).toLocaleString('en-IN')} Max`;
+
+          document.getElementById('opt-rules-checklist').innerHTML = (s.rulesChecklist || []).map(r => `
+            <button type="button" onclick="toggleOptionRule('${r.id}')" class="w-full text-left flex items-center gap-2 px-3 py-2 rounded-xl border text-xs transition ${r.done ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-100' : 'bg-white/5 border-white/10 text-indigo-100'}">
+              <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-extrabold shrink-0 ${r.done ? 'bg-emerald-500 text-white' : 'border border-white/40'}">${r.done ? '✓' : ''}</span>
+              <span class="${r.done ? 'line-through opacity-80' : ''}">${escapeHtml(r.label)}</span>
+            </button>
+          `).join('');
+
+          const logs = s.tradeLogs || [];
+          document.getElementById('opt-trade-logs-list').innerHTML = logs.length === 0
+            ? `<p class="text-xs text-slate-400 text-center py-4">No trades logged yet.</p>`
+            : logs.map(l => {
+                const pos = l.pnl >= 0;
+                return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(l.setup)}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(l.type)} • ${escapeHtml(l.time)}</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-mono font-extrabold ${pos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${pos ? '+' : ''}₹${l.pnl}</span>
+                    <button type="button" onclick="deleteOptionTradeLog('${l.id}')" class="text-slate-400 hover:text-rose-600">✕</button>
+                  </div>
+                </div>`;
+              }).join('');
+        }
+
+        document.getElementById('opt-capital-input').addEventListener('change', e => {
+          appState.study.capital = Math.max(1000, parseFloat(e.target.value) || 100000);
+          saveState();
+          renderRiskDrawer();
+        });
+        document.getElementById('opt-risk-pct-input').addEventListener('change', e => {
+          appState.study.riskPct = Math.min(10, Math.max(0.1, parseFloat(e.target.value) || 1.5));
+          saveState();
+          renderRiskDrawer();
+        });
+        window.toggleOptionRule = function(id) {
+          const r = (appState.study.rulesChecklist || []).find(i => i.id === id);
+          if (r) { r.done = !r.done; saveState(); renderRiskDrawer(); }
+        };
+        document.getElementById('opt-trade-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const setup = document.getElementById('opt-trade-setup').value.trim();
+          const type = document.getElementById('opt-trade-type').value;
+          const pnl = parseFloat(document.getElementById('opt-trade-pnl').value) || 0;
+          if (!setup) return;
+          const now = new Date();
+          const timeStr = format12Hour(minutesToCanonical24(now.getHours() * 60 + now.getMinutes()));
+          appState.study.tradeLogs.unshift({ id: generateId(), setup, type, pnl, time: timeStr });
+          document.getElementById('opt-trade-setup').value = '';
+          document.getElementById('opt-trade-pnl').value = '';
+          saveState();
+          renderRiskDrawer();
+          showToast(`${type} trade logged!`, 'success');
+        });
+        window.deleteOptionTradeLog = function(id) {
+          appState.study.tradeLogs = (appState.study.tradeLogs || []).filter(l => l.id !== id);
+          saveState();
+          renderRiskDrawer();
+        };
+
+        // --- HABIT TRACKER ---
+        function computeHabitStreak(habit) {
+          const comp = habit.completions || {};
+          let streak = 0;
+          let cursor = comp[getOffsetDateKey(0)] ? 0 : -1;
+          while (streak < 365 && comp[getOffsetDateKey(cursor)]) { streak++; cursor--; }
+          return streak;
+        }
+
+        function renderHabitsDrawer() {
+          const isLow = Boolean(appState.habits.lowEnergyMode);
+          const leBtn = document.getElementById('toggle-low-energy-btn');
+          leBtn.textContent = isLow ? 'ON' : 'OFF';
+          leBtn.className = isLow
+            ? 'px-3 py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white shrink-0'
+            : 'px-3 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-teal-300 text-teal-800 dark:text-teal-200 shrink-0';
+
+          const last7 = Array.from({ length: 7 }, (_, i) => {
+            const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (6 - i));
+            return {
+              key: toLocalDateKey(d),
+              shortDay: d.toLocaleDateString('en-US', { weekday: 'short' }),
+              dateNum: d.getDate()
+            };
+          });
+
+          const habits = appState.habits.items || [];
+          document.getElementById('habits-weekly-list').innerHTML = habits.map(h => {
+            const streak = computeHabitStreak(h);
+            const dayCols = last7.map(wd => {
+              const checked = Boolean(h.completions && h.completions[wd.key]);
+              return `<button type="button" onclick="toggleHabitDate('${h.id}', '${wd.key}')" class="flex flex-col items-center py-1.5 rounded-xl border text-[10px] transition ${checked ? 'bg-teal-600 border-teal-600 text-white font-bold' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                <span class="opacity-75">${wd.shortDay}</span>
+                <span class="font-mono font-extrabold">${checked ? '✓' : wd.dateNum}</span>
+              </button>`;
+            }).join('');
+
+            return `<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-lg">${escapeHtml(h.icon || '✅')}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(h.title)}</div>
+                    ${isLow && h.baseline ? `<div class="text-[10px] font-bold text-teal-600 dark:text-teal-400">🔋 Baseline: ${escapeHtml(h.baseline)}</div>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">🔥 ${streak}d</span>
+                  <button type="button" onclick="deleteHabit('${h.id}')" class="text-slate-400 hover:text-rose-600 text-xs">🗑️</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-1">${dayCols}</div>
+            </div>`;
+          }).join('');
+        }
+
+        window.toggleHabitDate = function(id, dateKey) {
+          const h = (appState.habits.items || []).find(i => i.id === id);
+          if (!h) return;
+          if (!h.completions) h.completions = {};
+          if (h.completions[dateKey]) delete h.completions[dateKey];
+          else h.completions[dateKey] = true;
+          saveState();
+          renderHabitsDrawer();
+        };
+
+        document.getElementById('toggle-low-energy-btn').addEventListener('click', () => {
+          appState.habits.lowEnergyMode = !appState.habits.lowEnergyMode;
+          saveState();
+          renderHabitsDrawer();
+        });
+
+        document.getElementById('habit-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const title = document.getElementById('habit-title-input').value.trim();
+          if (!title) return;
+          appState.habits.items.push({
+            id: generateId(),
+            icon: document.getElementById('habit-icon-input').value,
+            title,
+            baseline: document.getElementById('habit-baseline-input').value.trim(),
+            completions: {}
+          });
+          document.getElementById('habit-title-input').value = '';
+          document.getElementById('habit-baseline-input').value = '';
+          saveState();
+          renderHabitsDrawer();
+          showToast('Habit added!', 'success');
+        });
+
+        window.deleteHabit = function(id) {
+          appState.habits.items = (appState.habits.items || []).filter(h => h.id !== id);
+          saveState();
+          renderHabitsDrawer();
+        };
+
+        // --- FOCUS TIMER & WEB AUDIO CHIME ---
+        let timerTotalSeconds = 25 * 60;
+        let timerRemainingSeconds = 25 * 60;
+        let timerInterval = null;
+
+        function playCompletionChime() {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.16);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + idx * 0.16);
+              osc.stop(ctx.currentTime + idx * 0.16 + 0.5);
+            });
+          } catch (e) {}
+        }
+
+        function updateTimerUI() {
+          const m = String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0');
+          const s = String(timerRemainingSeconds % 60).padStart(2, '0');
+          document.getElementById('timer-display').textContent = `${m}:${s}`;
+          const progress = timerTotalSeconds > 0 ? (timerTotalSeconds - timerRemainingSeconds) / timerTotalSeconds : 0;
+          document.getElementById('timer-progress-ring').style.strokeDashoffset = RING_CIRCUMFERENCE * progress;
+        }
+
+        document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            document.getElementById('timer-start-btn').classList.remove('hidden');
+            document.getElementById('timer-pause-btn').classList.add('hidden');
+            const mins = parseInt(btn.dataset.mins, 10);
+            timerTotalSeconds = mins * 60;
+            timerRemainingSeconds = mins * 60;
+            document.getElementById('timer-mode-label').textContent = btn.dataset.label;
+            updateTimerUI();
+            document.querySelectorAll('.timer-preset-btn').forEach(b => {
+              b.className = b === btn
+                ? 'timer-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+                : 'timer-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800';
+            });
+          });
+        });
+
+        document.getElementById('timer-start-btn').addEventListener('click', () => {
+          if (timerInterval) return;
+          document.getElementById('timer-start-btn').classList.add('hidden');
+          document.getElementById('timer-pause-btn').classList.remove('hidden');
+          timerInterval = setInterval(() => {
+            timerRemainingSeconds--;
+            updateTimerUI();
+            if (timerRemainingSeconds <= 0) {
+              clearInterval(timerInterval);
+              timerInterval = null;
+              document.getElementById('timer-start-btn').classList.remove('hidden');
+              document.getElementById('timer-pause-btn').classList.add('hidden');
+              playCompletionChime();
+              const minsCompleted = Math.round(timerTotalSeconds / 60);
+              const subj = document.getElementById('timer-subject-input').value.trim() || document.getElementById('timer-mode-label').textContent;
+              const now = new Date();
+              appState.focusLogs.unshift({
+                id: generateId(),
+                subject: subj,
+                minutes: minsCompleted,
+                timestamp: `Today, ${format12Hour(minutesToCanonical24(now.getHours() * 60 + now.getMinutes()))}`
+              });
+              saveState();
+              renderFocusLogs();
+              showToast(`Completed ${minsCompleted}m focus session!`, 'success');
+              timerRemainingSeconds = timerTotalSeconds;
+              updateTimerUI();
+            }
+          }, 1000);
+        });
+
+        document.getElementById('timer-pause-btn').addEventListener('click', () => {
+          if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+          document.getElementById('timer-start-btn').classList.remove('hidden');
+          document.getElementById('timer-pause-btn').classList.add('hidden');
+        });
+
+        document.getElementById('timer-reset-btn').addEventListener('click', () => {
+          if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+          timerRemainingSeconds = timerTotalSeconds;
+          updateTimerUI();
+          document.getElementById('timer-start-btn').classList.remove('hidden');
+          document.getElementById('timer-pause-btn').classList.add('hidden');
+        });
+
+        function renderFocusLogs() {
+          const logs = appState.focusLogs || [];
+          const totalMins = logs.reduce((acc, l) => acc + l.minutes, 0);
+          document.getElementById('total-focused-badge').textContent = `${totalMins} mins`;
+          document.getElementById('focus-log-list').innerHTML = logs.length === 0
+            ? `<p class="text-xs text-slate-400 text-center py-4">No sessions logged yet.</p>`
+            : logs.map(l => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between text-xs">
+                <div><div class="font-bold">${escapeHtml(l.subject)}</div><div class="text-[10px] text-slate-400">${escapeHtml(l.timestamp)}</div></div>
+                <span class="font-mono font-extrabold text-indigo-600 dark:text-indigo-400">+${l.minutes}m</span>
+              </div>`).join('');
+        }
+
+        document.getElementById('clear-focus-logs-btn').addEventListener('click', () => {
+          appState.focusLogs = [];
+          saveState();
+          renderFocusLogs();
+        });
+
+        // --- BACKUP & EXPORT (STRICT 12-HOUR AM/PM CSV) ---
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'nifty50_4shifts_planner_backup.json';
+          a.click();
+        });
+
+        document.getElementById('export-csv-btn').addEventListener('click', () => {
+          let csv = 'Shift,Start Time (12-Hr),End Time (12-Hr),Duration,Category,Activity,Notes\n';
+          Object.keys(SHIFTS).forEach(shiftKey => {
+            (appState.shiftSchedules[shiftKey] || []).forEach(b => {
+              const dur = minutesToDurationText(timeToMinutes(b.end) - timeToMinutes(b.start));
+              csv += `"${SHIFTS[shiftKey].name}","${format12Hour(b.start)}","${format12Hour(b.end)}","${dur}","${b.category}","${(b.title || '').replace(/"/g, '""')}","${(b.notes || '').replace(/"/g, '""')}"\n`;
+            });
+          });
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'nifty50_4shifts_timetable_12hr.csv';
+          a.click();
+        });
+
+        document.getElementById('import-json-input').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const imported = JSON.parse(ev.target.result);
+              if (!imported.shiftSchedules) throw new Error('Invalid backup');
+              appState = imported;
+              saveState();
+              initUI();
+              showToast('Backup restored successfully!', 'success');
+            } catch (err) {
+              showToast('Invalid JSON backup file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('factory-reset-btn').addEventListener('click', () => {
+          showConfirmModal('Factory Reset', 'Reset all 4 shift timetables, study topics, habits, and to-dos back to default?', () => {
+            appState = getDefaultState();
+            saveState();
+            initUI();
+            showToast('All data reset to default.', 'info');
+          });
+        });
+
+        // =====================================================================
+        // 8. INITIALIZATION
+        // =====================================================================
+        function initUI() {
+          applyTheme(appState.theme);
+          updateReminderToggleUI();
+          populateModalTimeSelectors();
+          renderHomeShiftCards();
+          updateClockAndOngoingSession();
+          if (currentView === 'timetable') renderShiftTimetableView();
+        }
+
+        initUI();
+        setInterval(updateClockAndOngoingSession, 1000);
+      } catch (err) {
+        console.error('Planner initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
